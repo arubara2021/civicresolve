@@ -28,8 +28,12 @@ from app.domain.enums import (
     ActorType,
     Category,
     DecisionType,
+    DeficiencyCode,
     EventType,
     EvidenceKind,
+    EvidenceRequirement,
+    LinkName,
+    LinkVerdict,
     Status,
     SubStatus,
 )
@@ -43,6 +47,7 @@ from app.domain.models import (
     IdSequence,
     Notification,
 )
+from app.domain.schemas import ChainDecision, Deficiency, ForensicReport, LinkResult
 from app.forensics.duplication import remember_remarks, reset_corpus
 from app.modules.assets.hash_chain import append_event
 from app.modules.closure.evidence import store_evidence
@@ -67,6 +72,139 @@ _TEARDOWN_ORDER = (
 
 def load_fixture() -> dict:
     return json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
+
+
+def build_synthetic_report(
+    *,
+    attempt_id: str,
+    complaint_id: str,
+    asset_id: str,
+    sufficient: bool,
+    generated_at: datetime,
+) -> dict:
+    """A schema-valid Closure ForensicReport for the seeded history.
+
+    The old-regime closures passed every link: that is the chronic-asset
+    narrative, and the passport carries them as they were accepted. The one
+    failed attempt is blocked on claim-to-evidence reconciliation with an
+    actionable remedy, exactly as the live pipeline would report it.
+    """
+    if sufficient:
+        links = [
+            LinkResult(
+                link=LinkName.TEMPORAL,
+                verdict=LinkVerdict.PASS,
+                reason="Capture falls inside the repair window declared at intake.",
+                measured_value=46.0,
+                threshold=1440.0,
+                unit="min",
+            ),
+            LinkResult(
+                link=LinkName.GEOSPATIAL,
+                verdict=LinkVerdict.PASS,
+                reason="Capture GPS sits inside the asset tolerance ring.",
+                measured_value=11.4,
+                threshold=25.0,
+                unit="m",
+            ),
+            LinkResult(
+                link=LinkName.VISUAL_SUFFICIENCY,
+                verdict=LinkVerdict.PASS,
+                reason="Repaired zone framed close enough to assess the defect claim.",
+            ),
+            LinkResult(
+                link=LinkName.CLAIM_EVIDENCE,
+                verdict=LinkVerdict.PASS,
+                reason="Claimed repair is consistent with the captured condition.",
+            ),
+            LinkResult(
+                link=LinkName.PROVENANCE,
+                verdict=LinkVerdict.PASS,
+                reason="EXIF present and unmodified; capture device and time intact.",
+            ),
+            LinkResult(
+                link=LinkName.DUPLICATION,
+                verdict=LinkVerdict.PASS,
+                reason="No prior closure photograph matches this frame.",
+            ),
+        ]
+        decision = ChainDecision(sufficient=True)
+        deficiencies: list[Deficiency] = []
+        missing: list[EvidenceRequirement] = []
+        observed = "Patched surface visible; the defect zone is no longer present."
+    else:
+        links = [
+            LinkResult(
+                link=LinkName.TEMPORAL,
+                verdict=LinkVerdict.PASS,
+                reason="Capture falls inside the repair window declared at intake.",
+                measured_value=38.0,
+                threshold=1440.0,
+                unit="min",
+            ),
+            LinkResult(
+                link=LinkName.GEOSPATIAL,
+                verdict=LinkVerdict.PASS,
+                reason="Capture GPS sits inside the asset tolerance ring.",
+                measured_value=8.9,
+                threshold=25.0,
+                unit="m",
+            ),
+            LinkResult(
+                link=LinkName.VISUAL_SUFFICIENCY,
+                verdict=LinkVerdict.PASS,
+                reason="Frame is clear and close enough to inspect the defect zone.",
+            ),
+            LinkResult(
+                link=LinkName.CLAIM_EVIDENCE,
+                verdict=LinkVerdict.FAIL,
+                reason="The after frame does not evidence the claimed repair.",
+                deficiencies=[DeficiencyCode.CLAIM_UNSUPPORTED],
+            ),
+            LinkResult(
+                link=LinkName.PROVENANCE,
+                verdict=LinkVerdict.PASS,
+                reason="EXIF present and unmodified; capture device and time intact.",
+            ),
+            LinkResult(
+                link=LinkName.DUPLICATION,
+                verdict=LinkVerdict.PASS,
+                reason="No prior closure photograph matches this frame.",
+            ),
+        ]
+        decision = ChainDecision(
+            sufficient=False,
+            blocking_reasons=[
+                "claim_evidence: the after photograph does not support the repair claim"
+            ],
+            failed_links=[LinkName.CLAIM_EVIDENCE],
+        )
+        deficiencies = [
+            Deficiency(
+                code=DeficiencyCode.CLAIM_UNSUPPORTED,
+                message="The after frame does not show the claimed repaired zone.",
+                remedy="Retake a geo-tagged close-up with the defect zone fully in frame.",
+                link=LinkName.CLAIM_EVIDENCE,
+            )
+        ]
+        missing = [EvidenceRequirement.GEO_TAGGED_CLOSEUP]
+        observed = "Defect zone not visible; the frame does not evidence the claimed repair."
+
+    report = ForensicReport(
+        attempt_id=attempt_id,
+        complaint_id=complaint_id,
+        asset_id=asset_id,
+        links=links,
+        reuse_detected=False,
+        missing_evidence=missing,
+        decision=decision,
+        deficiencies=deficiencies,
+        observed_condition=observed,
+        model_used="gemini-2.5-flash",
+        degraded=False,
+        generated_at=generated_at,
+    )
+    return report.model_dump(mode="json")
 
 
 async def seed_ward(session: AsyncSession) -> dict:
@@ -167,10 +305,13 @@ async def seed_ward(session: AsyncSession) -> dict:
                 audited_at=audited,
                 chain_sufficient=item["chain_sufficient"],
                 reuse_detected=False,
-                forensic_report={
-                    "synthetic": True,
-                    "decision": {"sufficient": item["chain_sufficient"]},
-                },
+                forensic_report=build_synthetic_report(
+                    attempt_id=item["id"],
+                    complaint_id=complaint.id,
+                    asset_id=asset.id,
+                    sufficient=item["chain_sufficient"],
+                    generated_at=audited,
+                ),
                 deficiencies=[],
             )
             session.add(attempt)

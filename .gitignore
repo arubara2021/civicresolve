@@ -20,6 +20,8 @@
 **/.env
 **/.env.local
 **/*.db
+**/*.db-shm
+**/*.db-wal
 **/*.sqlite
 **/uploads/
 **/civicresolve.db
