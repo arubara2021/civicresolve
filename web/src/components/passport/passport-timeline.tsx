@@ -1,169 +1,199 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { formatEventTitle, formatEventTimestamp, formatChainHash } from "@/lib/format";
-import type { PassportEvent } from "@/lib/types";
+import { formatEventTitle, formatEventTimestamp } from "@/lib/format";
+import { HashChainNode, PayloadDisclosure } from "./hash-chain-node";
+import type { ChainVerification, PassportEvent } from "@/lib/types";
 import {
-    FileText,
-    Zap,
-    ArrowRight,
-    Wrench,
-    Camera,
-    Shield,
-    CheckCircle2,
-    XCircle,
-    Clock,
-    AlertTriangle,
-    RotateCcw,
-    User,
-    Scale,
+  FileText,
+  Zap,
+  ArrowRight,
+  Wrench,
+  Camera,
+  Shield,
+  CheckCircle2,
+  XCircle,
+  Clock,
+  AlertTriangle,
+  RotateCcw,
+  Scale,
+  Link2,
 } from "lucide-react";
 
 interface PassportTimelineProps {
-    events: PassportEvent[];
-    chainValid: boolean;
+  events: PassportEvent[];
+  chainValid?: boolean;
+  verification?: ChainVerification | null;
+  /** Compact mode drops the payload disclosure for dense sidebars. */
+  compact?: boolean;
+  className?: string;
 }
 
-const eventIcons: Record<string, any> = {
-    asset_created: FileText,
-    complaint_reported: FileText,
-    triage_completed: Zap,
-    priority_escalated: AlertTriangle,
-    complaint_assigned: ArrowRight,
-    work_started: Wrench,
-    closure_attempt_submitted: Camera,
-    forensic_report_issued: Shield,
-    citizen_accepted: CheckCircle2,
-    citizen_rejected: XCircle,
-    sla_expired: Clock,
-    escalated: AlertTriangle,
-    reviewer_override: Scale,
-    reviewer_returned: RotateCcw,
-    reopened: RotateCcw,
+const eventIcons: Record<string, typeof FileText> = {
+  asset_created: FileText,
+  complaint_reported: FileText,
+  triage_completed: Zap,
+  priority_escalated: AlertTriangle,
+  complaint_assigned: ArrowRight,
+  work_started: Wrench,
+  closure_attempt_submitted: Camera,
+  forensic_report_issued: Shield,
+  citizen_accepted: CheckCircle2,
+  citizen_rejected: XCircle,
+  sla_expired: Clock,
+  escalated: Scale,
+  reviewer_override: Scale,
+  reviewer_returned: RotateCcw,
+  reopened: RotateCcw,
 };
 
-const eventColors: Record<string, { bg: string; text: string; ring: string }> = {
-    complaint_reported: { bg: "bg-blue-600", text: "text-blue-50", ring: "ring-blue-200" },
-    triage_completed: { bg: "bg-navy-800", text: "text-bronze-300", ring: "ring-navy-300" },
-    priority_escalated: { bg: "bg-bronze-500", text: "text-white", ring: "ring-bronze-200" },
-    complaint_assigned: { bg: "bg-slate-600", text: "text-white", ring: "ring-slate-200" },
-    work_started: { bg: "bg-amber-600", text: "text-white", ring: "ring-amber-200" },
-    closure_attempt_submitted: { bg: "bg-purple-600", text: "text-white", ring: "ring-purple-200" },
-    forensic_report_issued: { bg: "bg-indigo-600", text: "text-white", ring: "ring-indigo-200" },
-    citizen_accepted: { bg: "bg-sage-600", text: "text-white", ring: "ring-sage-200" },
-    citizen_rejected: { bg: "bg-burgundy-600", text: "text-white", ring: "ring-burgundy-200" },
-    reopened: { bg: "bg-amber-700", text: "text-white", ring: "ring-amber-200" },
+/** Semantic event tones — emerald for accepted, crimson for rejected, cobalt for progress. */
+const eventTone: Record<string, { dot: string; ring: string; icon: string }> = {
+  complaint_reported: { dot: "bg-[#1D4ED8]", ring: "ring-[#EFF6FF]", icon: "text-[#1D4ED8]" },
+  triage_completed: { dot: "bg-[#1D4ED8]", ring: "ring-[#EFF6FF]", icon: "text-[#1D4ED8]" },
+  priority_escalated: { dot: "bg-[#D97706]", ring: "ring-[#FFFBEB]", icon: "text-[#B45309]" },
+  complaint_assigned: { dot: "bg-[#475569]", ring: "ring-[#F1F5F9]", icon: "text-[#475569]" },
+  work_started: { dot: "bg-[#D97706]", ring: "ring-[#FFFBEB]", icon: "text-[#B45309]" },
+  closure_attempt_submitted: { dot: "bg-[#1D4ED8]", ring: "ring-[#EFF6FF]", icon: "text-[#1D4ED8]" },
+  forensic_report_issued: { dot: "bg-[#475569]", ring: "ring-[#F1F5F9]", icon: "text-[#475569]" },
+  citizen_accepted: { dot: "bg-[#059669]", ring: "ring-[#ECFDF5]", icon: "text-[#059669]" },
+  citizen_rejected: { dot: "bg-[#DC2626]", ring: "ring-[#FEF2F2]", icon: "text-[#DC2626]" },
+  reopened: { dot: "bg-[#D97706]", ring: "ring-[#FFFBEB]", icon: "text-[#B45309]" },
+  escalated: { dot: "bg-[#DC2626]", ring: "ring-[#FEF2F2]", icon: "text-[#DC2626]" },
+  reviewer_override: { dot: "bg-[#059669]", ring: "ring-[#ECFDF5]", icon: "text-[#059669]" },
+  reviewer_returned: { dot: "bg-[#475569]", ring: "ring-[#F1F5F9]", icon: "text-[#475569]" },
+  sla_expired: { dot: "bg-[#DC2626]", ring: "ring-[#FEF2F2]", icon: "text-[#DC2626]" },
 };
 
-const defaultColor = { bg: "bg-ink-500", text: "text-white", ring: "ring-ink-200" };
+const defaultTone = { dot: "bg-[#64748B]", ring: "ring-[#F1F5F9]", icon: "text-[#64748B]" };
 
-export function PassportTimeline({ events, chainValid }: PassportTimelineProps) {
-    return (
-        <div className="space-y-4">
-            {/* Chain Status */}
-            <div
-                className={cn(
-                    "flex items-center gap-3 p-4 rounded-sm border",
-                    chainValid
-                        ? "bg-sage-50 border-sage-500/30"
-                        : "bg-burgundy-50 border-burgundy-600/30"
-                )}
-            >
-                <div
-                    className={cn(
-                        "w-8 h-8 rounded-sm flex items-center justify-center",
-                        chainValid ? "bg-sage-600" : "bg-burgundy-600"
-                    )}
-                >
-                    {chainValid ? (
-                        <CheckCircle2 className="w-4 h-4 text-white" />
-                    ) : (
-                        <AlertTriangle className="w-4 h-4 text-white" />
-                    )}
-                </div>
-                <div>
-                    <p className={cn("font-medium text-sm", chainValid ? "text-sage-900" : "text-burgundy-900")}>
-                        {chainValid ? "Hash chain intact" : "Chain integrity compromised"}
-                    </p>
-                    <p className="text-xs text-ink-500 mt-0.5">
-                        {events.length} event{events.length !== 1 ? "s" : ""} · Append-only since creation
-                    </p>
-                </div>
-            </div>
+export function PassportTimeline({
+  events,
+  chainValid = true,
+  verification,
+  compact = false,
+  className,
+}: PassportTimelineProps) {
+  const valid = verification ? verification.valid : chainValid;
 
-            {/* Timeline */}
-            <div className="relative">
-                {/* Connecting line */}
-                <div className="absolute left-[15px] top-4 bottom-4 w-[2px] bg-ink-200" />
-
-                <div className="space-y-0 gov-stagger">
-                    {events.map((event, i) => {
-                        const Icon = eventIcons[event.event_type] || FileText;
-                        const color = eventColors[event.event_type] || defaultColor;
-
-                        return (
-                            <div key={event.event_id} className="relative pl-12 pb-6 last:pb-0">
-                                {/* Node */}
-                                <div
-                                    className={cn(
-                                        "absolute left-0 top-1 w-8 h-8 rounded-sm flex items-center justify-center ring-4 ring-cream-50 z-10",
-                                        color.bg
-                                    )}
-                                >
-                                    <Icon className={cn("w-4 h-4", color.text)} />
-                                </div>
-
-                                {/* Content */}
-                                <div className="bg-white border border-ink-200 rounded-sm p-4 shadow-institutional hover:shadow-institutional-lg transition-shadow">
-                                    <div className="flex items-start justify-between gap-3 mb-2">
-                                        <div>
-                                            <h4 className="font-serif font-semibold text-navy-900 text-sm">
-                                                {formatEventTitle(event.event_type)}
-                                            </h4>
-                                            <div className="flex items-center gap-2 mt-1 text-xs text-ink-500">
-                                                <span className="font-mono">seq {event.seq}</span>
-                                                <span>·</span>
-                                                <span className="flex items-center gap-1">
-                                                    <User className="w-3 h-3" />
-                                                    {event.actor_type}
-                                                    {event.actor_id && (
-                                                        <span className="font-mono text-ink-700">{event.actor_id}</span>
-                                                    )}
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <span className="text-xs text-ink-500 tabular-nums flex-shrink-0">
-                                            {formatEventTimestamp(event)}
-                                        </span>
-                                    </div>
-
-                                    {Object.keys(event.payload).length > 0 && (
-                                        <div className="mt-2 pt-2 border-t border-ink-100">
-                                            <div className="text-xs space-y-1">
-                                                {Object.entries(event.payload).slice(0, 3).map(([k, v]) => (
-                                                    <div key={k} className="flex items-start gap-2">
-                                                        <span className="text-ink-500 uppercase tracking-wider text-[10px] font-medium pt-0.5">
-                                                            {k.replace(/_/g, " ")}
-                                                        </span>
-                                                        <span className="text-ink-900 font-mono text-[11px]">
-                                                            {typeof v === "object" ? JSON.stringify(v) : String(v)}
-                                                        </span>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    <div className="mt-2 pt-2 border-t border-ink-100 flex items-center justify-between text-[10px] font-mono text-ink-400">
-                                        <span>prev: {event.prev_hash ? formatChainHash(event.prev_hash) : "genesis"}</span>
-                                        <span>hash: {formatChainHash(event.event_hash)}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
-            </div>
+  return (
+    <div className={cn("space-y-4", className)}>
+      {/* Chain verifier */}
+      <div
+        className={cn(
+          "flex items-start gap-3 rounded-lg border p-3.5",
+          valid
+            ? "border-[#A7F3D0] bg-[#ECFDF5]"
+            : "border-[#FECACA] bg-[#FEF2F2]"
+        )}
+      >
+        <div
+          className={cn(
+            "flex h-7 w-7 shrink-0 items-center justify-center rounded-md",
+            valid ? "bg-[#059669]" : "bg-[#DC2626]"
+          )}
+        >
+          {valid ? (
+            <CheckCircle2 className="h-4 w-4 text-white" />
+          ) : (
+            <AlertTriangle className="h-4 w-4 text-white" />
+          )}
         </div>
-    );
+        <div className="min-w-0 flex-1">
+          <p
+            className={cn(
+              "text-xs font-bold",
+              valid ? "text-[#065F46]" : "text-[#991B1B]"
+            )}
+          >
+            {valid ? "Hash chain intact" : "Chain integrity compromised"}
+          </p>
+          <p className={cn("mt-0.5 text-[11px]", valid ? "text-[#047857]" : "text-[#B91C1C]")}>
+            {verification
+              ? `${verification.events_checked} event${
+                  verification.events_checked !== 1 ? "s" : ""
+                } re-hashed and verified${verification.broken_seq ? ` · break at seq ${verification.broken_seq}` : ""}`
+              : `${events.length} event${events.length !== 1 ? "s" : ""} · append-only since creation`}
+          </p>
+        </div>
+        <Link2 className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" />
+      </div>
+
+      {/* Timeline */}
+      {events.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-[#E2E8F0] bg-[#F8FAFC] px-4 py-6 text-center text-xs text-[#94A3B8]">
+          No events recorded on this asset yet.
+        </p>
+      ) : (
+        <div className="relative">
+          <div className="absolute bottom-4 left-[13px] top-4 w-px bg-[#E2E8F0]" />
+
+          <ol className="space-y-0">
+            {events.map((event, i) => {
+              const Icon = eventIcons[event.event_type] || FileText;
+              const tone = eventTone[event.event_type] || defaultTone;
+              const isLast = i === events.length - 1;
+
+              return (
+                <li key={event.event_id ?? `${event.seq}-${event.event_type}`} className="relative pl-9 pb-4 last:pb-0">
+                  <span
+                    className={cn(
+                      "absolute left-0 top-0.5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white shadow-xs ring-4",
+                      tone.ring,
+                      valid ? tone.dot : "bg-[#DC2626]"
+                    )}
+                  >
+                    <Icon className={cn("h-3.5 w-3.5", valid ? "text-white" : "text-white")} />
+                  </span>
+
+                  <div
+                    className={cn(
+                      "rounded-lg border border-[#E2E8F0] bg-white p-3 shadow-xs transition-shadow duration-150 hover:shadow-sm",
+                      isLast && "border-[#CBD5E1]"
+                    )}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h4 className="text-xs font-semibold tracking-tight text-[#0F172A]">
+                          {formatEventTitle(event.event_type)}
+                        </h4>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-[#64748B]">
+                          <span className="font-mono font-bold tabular-nums text-[#1D4ED8]">
+                            seq {event.seq}
+                          </span>
+                          <span className="text-[#CBD5E1]">·</span>
+                          <span className="font-mono uppercase tracking-wider">
+                            {event.actor_type}
+                          </span>
+                          {event.actor_id && (
+                            <>
+                              <span className="text-[#CBD5E1]">·</span>
+                              <span className="font-mono font-semibold text-[#334155]">
+                                {event.actor_id}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                      <span className="shrink-0 font-mono text-[10px] tabular-nums text-[#94A3B8]">
+                        {formatEventTimestamp(event)}
+                      </span>
+                    </div>
+
+                    {!compact && (
+                      <div className="mt-2 border-t border-[#F1F5F9] pt-2">
+                        <HashChainNode prevHash={event.prev_hash ?? null} eventHash={event.event_hash} />
+                      </div>
+                    )}
+
+                    {!compact && <PayloadDisclosure payload={event.payload} className="mt-2" />}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      )}
+    </div>
+  );
 }

@@ -6,7 +6,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatDate(iso: string | null): string {
-    if (!iso) return "—";
+    if (!iso) return "–";
     const date = new Date(iso);
     return date.toLocaleString("en-IN", {
         day: "2-digit",
@@ -32,7 +32,7 @@ export function formatRelativeTime(iso: string): string {
 }
 
 export function truncateHash(hash: string | null, len = 8): string {
-    if (!hash) return "—";
+    if (!hash) return "–";
     return `${hash.slice(0, len)}…`;
 }
 
