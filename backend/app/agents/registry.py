@@ -75,19 +75,6 @@ def build_auditor_agent(settings: Settings | None = None) -> AuditorAgent:
     log.debug("agents.auditor_built", runtime=resolved.agent_runtime.value)
     return auditor_factory()
 
-get_auditor_agent = build_auditor_agent
-
-def build_auditor_agent(settings: Settings | None = None) -> AuditorAgent:
-    """Construct the auditor agent for the configured runtime."""
-    resolved = settings or get_settings()
-    factory_entry = _FACTORIES[resolved.agent_runtime]
-    if callable(factory_entry) and not isinstance(factory_entry, tuple):
-        _triage_factory, auditor_factory = factory_entry()
-    else:
-        _triage_factory, auditor_factory = factory_entry
-    log.debug("agents.auditor_built", runtime=resolved.agent_runtime.value)
-    return auditor_factory()
-
 
 # Convenience aliases — the intake and closure services import these names.
 get_triage_agent = build_triage_agent

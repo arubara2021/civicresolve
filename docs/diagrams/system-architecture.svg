@@ -1,0 +1,569 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1180" width="1240" height="1180" role="img" aria-labelledby="svg-title svg-desc">
+  <title id="svg-title">CivicResolve - System Architecture</title>
+  <desc id="svg-desc">System architecture diagram for CivicResolve showing Next.js front end, FastAPI application, modules, deterministic code path, Google Gemini model path, SQLite storage, hash-chained events, legend, and invariants.</desc>
+
+  <defs>
+    <style>
+      .font-sans {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      .font-mono {
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+      }
+
+      /* Animated data flow pulses */
+      @keyframes flowDown {
+        from { stroke-dashoffset: 32; }
+        to   { stroke-dashoffset: 0; }
+      }
+      @keyframes flowSlow {
+        from { stroke-dashoffset: 48; }
+        to   { stroke-dashoffset: 0; }
+      }
+      @keyframes pulseNode {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50%      { opacity: 0.35; transform: scale(0.85); }
+      }
+      @keyframes auraBreath {
+        0%, 100% { opacity: 0.38; }
+        50%      { opacity: 0.78; }
+      }
+      @keyframes dashMarch {
+        from { stroke-dashoffset: 24; }
+        to   { stroke-dashoffset: 0; }
+      }
+
+      .flow-fast {
+        stroke-dasharray: 5 11;
+        animation: flowDown 1.15s linear infinite;
+      }
+      .flow-med {
+        stroke-dasharray: 6 18;
+        animation: flowSlow 1.9s linear infinite;
+      }
+      .flow-ai {
+        stroke-dasharray: 4 12;
+        animation: flowDown 1.5s linear infinite;
+      }
+      .pulse-dot {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: pulseNode 2.4s ease-in-out infinite;
+      }
+      .pulse-dot-delay {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: pulseNode 2.4s ease-in-out 1.2s infinite;
+      }
+      .aura-breathe {
+        animation: auraBreath 3.6s ease-in-out infinite;
+      }
+      .border-march {
+        animation: dashMarch 3s linear infinite;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .flow-fast, .flow-med, .flow-ai, .pulse-dot, .pulse-dot-delay, .aura-breathe, .border-march {
+          animation: none !important;
+        }
+      }
+    </style>
+
+    
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="0.85" fill="#1e1e24" />
+    </pattern>
+
+    
+    <pattern id="diag-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1" />
+    </pattern>
+
+    <pattern id="chain-stripe" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.5" />
+    </pattern>
+
+    
+    <radialGradient id="top-spotlight" cx="50%" cy="6%" r="52%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.08" />
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.02" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+
+    
+    <linearGradient id="hairline-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="20%" stop-color="#ffffff" stop-opacity="0.22" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.45" />
+      <stop offset="80%" stop-color="#ffffff" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <linearGradient id="card-dark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#141418" />
+      <stop offset="100%" stop-color="#0b0b0e" />
+    </linearGradient>
+
+    <linearGradient id="card-elevated" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1c1c22" />
+      <stop offset="100%" stop-color="#101014" />
+    </linearGradient>
+
+    
+    <filter id="glow-white" x="-12%" y="-25%" width="124%" height="150%">
+      <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#ffffff" flood-opacity="0.24" />
+    </filter>
+
+    <filter id="glow-soft" x="-10%" y="-20%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.65" />
+    </filter>
+
+    
+    <marker id="arrow-white" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#ffffff" />
+    </marker>
+    <marker id="arrow-silver" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#a1a1aa" />
+    </marker>
+    <marker id="arrow-dim" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#71717a" />
+    </marker>
+  </defs>
+
+  
+  <rect width="1240" height="1180" rx="16" fill="#050505" />
+  <rect width="1240" height="1180" rx="16" fill="url(#dot-grid)" />
+  <rect width="1240" height="1180" rx="16" fill="url(#top-spotlight)" />
+  <rect x="0.75" y="0.75" width="1238.5" height="1178.5" rx="15.5" fill="none" stroke="#222228" stroke-width="1.5" />
+
+  
+  <g stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.5" fill="none">
+    <path d="M 22 36 L 22 22 L 36 22" />
+    <path d="M 1204 22 L 1218 22 L 1218 36" />
+    <path d="M 22 1144 L 22 1158 L 36 1158" />
+    <path d="M 1204 1158 L 1218 1158 L 1218 1144" />
+  </g>
+
+  
+  <text x="620" y="48" text-anchor="middle" class="font-sans" font-size="24" font-weight="700" letter-spacing="-0.4" fill="#ffffff">CivicResolve - System Architecture</text>
+  <text x="620" y="72" text-anchor="middle" class="font-sans" font-size="12.5" fill="#a1a1aa">The model classifies and describes; deterministic code measures and decides; the citizen accepts or rejects.</text>
+  <line x1="70" y1="89" x2="1170" y2="89" stroke="url(#hairline-grad)" stroke-width="1" />
+
+  
+  <g filter="url(#glow-soft)">
+    <rect x="420" y="106" width="400" height="60" rx="10" fill="url(#card-elevated)" stroke="#ffffff" stroke-width="1.5" />
+    
+    <circle cx="438" cy="121" r="2.6" fill="#ffffff" />
+    <circle cx="448" cy="121" r="2.6" fill="#71717a" />
+    <circle cx="458" cy="121" r="2.6" fill="#3f3f46" />
+    
+    <circle cx="802" cy="121" r="3" fill="#ffffff" class="pulse-dot" />
+  </g>
+  <text x="620" y="132" text-anchor="middle" class="font-sans" font-size="13.5" font-weight="700" fill="#ffffff">Browser - Next.js 16 front end</text>
+  <text x="620" y="151" text-anchor="middle" class="font-sans" font-size="11" fill="#a1a1aa">Citizen · Officer · Admin · Reviewer</text>
+
+  
+  <line x1="620" y1="166" x2="620" y2="202" stroke="#3f3f46" stroke-width="1.6" />
+  <line x1="620" y1="166" x2="620" y2="202" stroke="#ffffff" stroke-width="1.6" class="flow-fast" marker-end="url(#arrow-white)" />
+  <rect x="632" y="175" width="76" height="18" rx="9" fill="#0d0d11" stroke="#3f3f46" stroke-width="1" />
+  <text x="670" y="187.5" text-anchor="middle" class="font-mono" font-size="9.5" fill="#e4e4e7">HTTP / SSE</text>
+
+  
+  <g filter="url(#glow-white)">
+    <rect x="70" y="206" width="1100" height="62" rx="10" fill="#ffffff" stroke="#ffffff" stroke-width="1.5" />
+  </g>
+  <circle cx="94" cy="237" r="4" fill="#050505" class="pulse-dot" />
+  <circle cx="1146" cy="237" r="4" fill="#050505" class="pulse-dot-delay" />
+  <text x="620" y="233" text-anchor="middle" class="font-sans" font-size="15" font-weight="800" letter-spacing="-0.2" fill="#050505">FastAPI application (uvicorn)</text>
+  <text x="620" y="252" text-anchor="middle" class="font-mono" font-size="11" font-weight="500" fill="#3f3f46">middleware · routers · error handling · /healthz · /readyz · /docs</text>
+
+  
+  <g fill="none">
+    <path d="M 620 268 L 620 285" stroke="#52525b" stroke-width="1.5" />
+    <path d="M 143 285 L 1097 285" stroke="#3f3f46" stroke-width="1.3" />
+    
+    <path d="M 620 268 L 620 285 L 143 285 L 143 298" stroke="#ffffff" stroke-width="1.4" class="flow-med" />
+    <path d="M 620 268 L 620 285 L 1097 285 L 1097 298" stroke="#ffffff" stroke-width="1.4" class="flow-med" />
+    
+    <line x1="143" y1="285" x2="143" y2="298" stroke="#71717a" stroke-width="1.3" marker-end="url(#arrow-dim)" />
+    <line x1="302" y1="285" x2="302" y2="298" stroke="#71717a" stroke-width="1.3" marker-end="url(#arrow-dim)" />
+    <line x1="461" y1="285" x2="461" y2="298" stroke="#71717a" stroke-width="1.3" marker-end="url(#arrow-dim)" />
+    <line x1="620" y1="285" x2="620" y2="298" stroke="#ffffff" stroke-width="1.5" marker-end="url(#arrow-white)" />
+    <line x1="779" y1="285" x2="779" y2="298" stroke="#71717a" stroke-width="1.3" marker-end="url(#arrow-dim)" />
+    <line x1="938" y1="285" x2="938" y2="298" stroke="#71717a" stroke-width="1.3" marker-end="url(#arrow-dim)" />
+    <line x1="1097" y1="285" x2="1097" y2="298" stroke="#71717a" stroke-width="1.3" marker-end="url(#arrow-dim)" />
+  </g>
+
+  
+  <g filter="url(#glow-soft)">
+    
+    <rect x="71" y="302" width="144" height="58" rx="8" fill="url(#card-dark)" stroke="#52525b" stroke-width="1.2" />
+    <text x="143" y="326" text-anchor="middle" class="font-sans" font-size="12.5" font-weight="700" fill="#ffffff">intake</text>
+    <text x="143" y="345" text-anchor="middle" class="font-mono" font-size="9.5" fill="#a1a1aa">POST /complaints</text>
+
+    
+    <rect x="230" y="302" width="144" height="58" rx="8" fill="url(#card-dark)" stroke="#52525b" stroke-width="1.2" />
+    <text x="302" y="326" text-anchor="middle" class="font-sans" font-size="12.5" font-weight="700" fill="#ffffff">complaints</text>
+    <text x="302" y="345" text-anchor="middle" class="font-mono" font-size="9.5" fill="#a1a1aa">list · detail · status</text>
+
+    
+    <rect x="389" y="302" width="144" height="58" rx="8" fill="url(#card-dark)" stroke="#52525b" stroke-width="1.2" />
+    <text x="461" y="326" text-anchor="middle" class="font-sans" font-size="12.5" font-weight="700" fill="#ffffff">closure</text>
+    <text x="461" y="345" text-anchor="middle" class="font-mono" font-size="9.5" fill="#a1a1aa">submit · decide</text>
+
+    
+    <rect x="548" y="302" width="144" height="58" rx="8" fill="url(#card-dark)" stroke="#52525b" stroke-width="1.2" />
+    <text x="620" y="326" text-anchor="middle" class="font-sans" font-size="12.5" font-weight="700" fill="#ffffff">review</text>
+    <text x="620" y="345" text-anchor="middle" class="font-mono" font-size="9.5" fill="#a1a1aa">escalations</text>
+
+    
+    <rect x="707" y="302" width="144" height="58" rx="8" fill="url(#card-dark)" stroke="#52525b" stroke-width="1.2" />
+    <text x="779" y="326" text-anchor="middle" class="font-sans" font-size="12.5" font-weight="700" fill="#ffffff">assets</text>
+    <text x="779" y="345" text-anchor="middle" class="font-mono" font-size="9.5" fill="#a1a1aa">passport · verify</text>
+
+    
+    <rect x="866" y="302" width="144" height="58" rx="8" fill="url(#card-dark)" stroke="#52525b" stroke-width="1.2" />
+    <text x="938" y="326" text-anchor="middle" class="font-sans" font-size="12.5" font-weight="700" fill="#ffffff">notify</text>
+    <text x="938" y="345" text-anchor="middle" class="font-mono" font-size="9.5" fill="#a1a1aa">outbox · SSE</text>
+
+    
+    <rect x="1025" y="302" width="144" height="58" rx="8" fill="url(#card-dark)" stroke="#52525b" stroke-width="1.2" />
+    <text x="1097" y="326" text-anchor="middle" class="font-sans" font-size="12.5" font-weight="700" fill="#ffffff">demo</text>
+    <text x="1097" y="345" text-anchor="middle" class="font-mono" font-size="9.5" fill="#a1a1aa">reset · evidence</text>
+  </g>
+
+  
+  <g fill="none">
+    
+    <path d="M 620 360 L 620 382 L 338 382 Q 330 382 330 390 L 330 418" stroke="#52525b" stroke-width="1.6" />
+    <path d="M 620 382 L 902 382 Q 910 382 910 390 L 910 418" stroke="#52525b" stroke-width="1.6" stroke-dasharray="5 4" />
+
+    
+    <path d="M 620 360 L 620 382 L 338 382 Q 330 382 330 390 L 330 418" stroke="#ffffff" stroke-width="1.8" class="flow-med" marker-end="url(#arrow-white)" />
+    
+    <path d="M 620 360 L 620 382 L 902 382 Q 910 382 910 390 L 910 418" stroke="#d4d4d8" stroke-width="1.6" class="flow-ai" marker-end="url(#arrow-silver)" />
+  </g>
+
+  
+  <g>
+    <rect x="70" y="422" width="520" height="418" rx="12" fill="#09090c" stroke="#52525b" stroke-width="1.4" />
+    
+    <rect x="70" y="422" width="520" height="3" rx="1.5" fill="#ffffff" />
+
+    
+    <text x="330" y="450" text-anchor="middle" class="font-sans" font-size="14" font-weight="700" fill="#ffffff">Deterministic path (code, no model)</text>
+    <text x="330" y="468" text-anchor="middle" class="font-sans" font-size="10.5" font-style="italic" fill="#a1a1aa">Same input always yields the same decision</text>
+
+    
+    <g filter="url(#glow-soft)">
+      <rect x="92" y="484" width="476" height="58" rx="8" fill="url(#card-dark)" stroke="#a1a1aa" stroke-width="1.3" />
+      <rect x="92" y="484" width="4.5" height="58" rx="2" fill="#ffffff" />
+    </g>
+    <text x="332" y="508" text-anchor="middle" class="font-mono" font-size="12" font-weight="700" fill="#ffffff">app/forensics/pipeline.py - run_pipeline</text>
+    <text x="332" y="527" text-anchor="middle" class="font-sans" font-size="10" fill="#d4d4d8">deterministic links → one visual call → policy → deficiencies</text>
+
+    
+    <g stroke="#3f3f46" stroke-width="1.2">
+      <line x1="136" y1="542" x2="136" y2="562" />
+      <line x1="233" y1="542" x2="233" y2="562" />
+      <line x1="330" y1="542" x2="330" y2="562" />
+      <line x1="427" y1="542" x2="427" y2="562" />
+      <line x1="524" y1="542" x2="524" y2="562" />
+    </g>
+
+    
+    <g>
+      
+      <rect x="92" y="562" width="88" height="52" rx="6" fill="#050505" stroke="#71717a" stroke-width="1.1" />
+      <line x1="108" y1="562" x2="164" y2="562" stroke="#ffffff" stroke-width="1.5" />
+      <text x="136" y="584" text-anchor="middle" class="font-mono" font-size="11.5" font-weight="700" fill="#ffffff">L1</text>
+      <text x="136" y="601" text-anchor="middle" class="font-sans" font-size="9.5" fill="#a1a1aa">temporal</text>
+
+      
+      <rect x="189" y="562" width="88" height="52" rx="6" fill="#050505" stroke="#71717a" stroke-width="1.1" />
+      <line x1="205" y1="562" x2="261" y2="562" stroke="#ffffff" stroke-width="1.5" />
+      <text x="233" y="584" text-anchor="middle" class="font-mono" font-size="11.5" font-weight="700" fill="#ffffff">L2</text>
+      <text x="233" y="601" text-anchor="middle" class="font-sans" font-size="9.5" fill="#a1a1aa">geospatial</text>
+
+      
+      <rect x="286" y="562" width="88" height="52" rx="6" fill="#050505" stroke="#71717a" stroke-width="1.1" />
+      <line x1="302" y1="562" x2="358" y2="562" stroke="#ffffff" stroke-width="1.5" />
+      <text x="330" y="584" text-anchor="middle" class="font-mono" font-size="11.5" font-weight="700" fill="#ffffff">L5a</text>
+      <text x="330" y="601" text-anchor="middle" class="font-sans" font-size="9.5" fill="#a1a1aa">provenance</text>
+
+      
+      <rect x="383" y="562" width="88" height="52" rx="6" fill="#050505" stroke="#71717a" stroke-width="1.1" />
+      <line x1="399" y1="562" x2="455" y2="562" stroke="#ffffff" stroke-width="1.5" />
+      <text x="427" y="584" text-anchor="middle" class="font-mono" font-size="11.5" font-weight="700" fill="#ffffff">L5b</text>
+      <text x="427" y="601" text-anchor="middle" class="font-sans" font-size="9.5" fill="#a1a1aa">reuse</text>
+
+      
+      <rect x="480" y="562" width="88" height="52" rx="6" fill="#050505" stroke="#71717a" stroke-width="1.1" />
+      <line x1="496" y1="562" x2="552" y2="562" stroke="#ffffff" stroke-width="1.5" />
+      <text x="524" y="584" text-anchor="middle" class="font-mono" font-size="11.5" font-weight="700" fill="#ffffff">L6</text>
+      <text x="524" y="601" text-anchor="middle" class="font-sans" font-size="9.5" fill="#a1a1aa">duplication</text>
+    </g>
+
+    
+    <g stroke="#52525b" stroke-width="1.2">
+      <line x1="136" y1="614" x2="136" y2="638" />
+      <line x1="233" y1="614" x2="233" y2="638" />
+      <line x1="330" y1="614" x2="330" y2="638" />
+      <line x1="427" y1="614" x2="427" y2="638" />
+      <line x1="524" y1="614" x2="524" y2="638" />
+    </g>
+    <line x1="330" y1="614" x2="330" y2="638" stroke="#ffffff" stroke-width="1.5" class="flow-fast" marker-end="url(#arrow-white)" />
+
+    
+    <rect x="92" y="642" width="476" height="68" rx="9" fill="none" stroke="#ffffff" stroke-width="2.5" filter="url(#glow-white)" class="aura-breathe" />
+    <rect x="92" y="642" width="476" height="68" rx="9" fill="url(#card-elevated)" stroke="#ffffff" stroke-width="1.8" />
+    <rect x="92" y="642" width="5.5" height="68" rx="2.5" fill="#ffffff" />
+    <circle cx="552" cy="658" r="3" fill="#ffffff" class="pulse-dot" />
+    <text x="332" y="670" text-anchor="middle" class="font-mono" font-size="12.5" font-weight="700" fill="#ffffff">app/domain/policy.py - evaluate_chain</text>
+    <text x="332" y="691" text-anchor="middle" class="font-sans" font-size="10.5" fill="#e4e4e7">the only place closure sufficiency is decided</text>
+
+    
+    <g fill="none" stroke="#52525b" stroke-width="1.3">
+      <path d="M 330 710 L 330 726" />
+      <path d="M 207 726 L 453 726" />
+      <line x1="207" y1="726" x2="207" y2="742" marker-end="url(#arrow-silver)" />
+      <line x1="453" y1="726" x2="453" y2="742" marker-end="url(#arrow-silver)" />
+    </g>
+
+    
+    <g filter="url(#glow-soft)">
+      <rect x="92" y="746" width="230" height="74" rx="8" fill="url(#card-dark)" stroke="#71717a" stroke-width="1.2" />
+      <rect x="92" y="746" width="3.5" height="74" rx="1.5" fill="#ffffff" />
+      <text x="208" y="776" text-anchor="middle" class="font-mono" font-size="12" font-weight="700" fill="#ffffff">state_machine.py</text>
+      <text x="208" y="797" text-anchor="middle" class="font-sans" font-size="10" fill="#a1a1aa">Resolved unreachable by admin</text>
+
+      <rect x="338" y="746" width="230" height="74" rx="8" fill="url(#card-dark)" stroke="#71717a" stroke-width="1.2" />
+      <rect x="338" y="746" width="3.5" height="74" rx="1.5" fill="#ffffff" />
+      <text x="454" y="776" text-anchor="middle" class="font-mono" font-size="12" font-weight="700" fill="#ffffff">priority.py</text>
+      <text x="454" y="797" text-anchor="middle" class="font-mono" font-size="10.5" fill="#e4e4e7">0.45·u + 0.30·i + 0.25·h</text>
+    </g>
+  </g>
+
+  
+  <g>
+    <rect x="650" y="422" width="520" height="418" rx="12" fill="#070709" stroke="#52525b" stroke-width="1.4" stroke-dasharray="6 4" />
+    <rect x="650" y="422" width="520" height="418" rx="12" fill="url(#diag-hatch)" />
+
+    
+    <text x="910" y="450" text-anchor="middle" class="font-sans" font-size="14" font-weight="700" fill="#ffffff">Model path (Google Gemini)</text>
+    <text x="910" y="468" text-anchor="middle" class="font-sans" font-size="10.5" font-style="italic" fill="#a1a1aa">Describes, abstains, never decides</text>
+
+    
+    <g filter="url(#glow-soft)">
+      <rect x="672" y="484" width="476" height="56" rx="8" fill="#0e0e12" stroke="#d4d4d8" stroke-width="1.3" stroke-dasharray="5 3" />
+    </g>
+    <text x="910" y="507" text-anchor="middle" class="font-mono" font-size="12" font-weight="700" fill="#ffffff">app/agents/ports.py</text>
+    <text x="910" y="525" text-anchor="middle" class="font-sans" font-size="10" fill="#a1a1aa">TriageAgent · AuditorAgent protocols - the swap seam</text>
+
+    
+    <line x1="910" y1="540" x2="910" y2="552" stroke="#71717a" stroke-width="1.2" stroke-dasharray="3 2" />
+
+    
+    <g filter="url(#glow-soft)">
+      <rect x="672" y="554" width="476" height="52" rx="8" fill="#0e0e12" stroke="#a1a1aa" stroke-width="1.2" stroke-dasharray="5 3" />
+    </g>
+    <text x="910" y="576" text-anchor="middle" class="font-mono" font-size="12" font-weight="700" fill="#ffffff">app/agents/registry.py</text>
+    <text x="910" y="594" text-anchor="middle" class="font-sans" font-size="10" fill="#a1a1aa">CIVIC_AGENT_RUNTIME selects the implementation</text>
+
+    
+    <g fill="none" stroke="#52525b" stroke-width="1.2">
+      <path d="M 910 606 L 910 613" />
+      <path d="M 746 613 L 1074 613" />
+      <line x1="746" y1="613" x2="746" y2="620" />
+      <line x1="910" y1="613" x2="910" y2="620" />
+      <line x1="1074" y1="613" x2="1074" y2="620" />
+    </g>
+
+    
+    <g>
+      <rect x="672" y="620" width="148" height="46" rx="6" fill="#050505" stroke="#71717a" stroke-width="1.1" stroke-dasharray="4 3" />
+      <text x="746" y="640" text-anchor="middle" class="font-sans" font-size="11.5" font-weight="700" fill="#ffffff">direct</text>
+      <text x="746" y="655" text-anchor="middle" class="font-mono" font-size="9" fill="#a1a1aa">gemini_direct.py</text>
+
+      <rect x="836" y="620" width="148" height="46" rx="6" fill="#050505" stroke="#71717a" stroke-width="1.1" stroke-dasharray="4 3" />
+      <text x="910" y="640" text-anchor="middle" class="font-sans" font-size="11.5" font-weight="700" fill="#ffffff">adk</text>
+      <text x="910" y="655" text-anchor="middle" class="font-mono" font-size="9" fill="#a1a1aa">adk_agent.py</text>
+
+      <rect x="1000" y="620" width="148" height="46" rx="6" fill="#050505" stroke="#71717a" stroke-width="1.1" stroke-dasharray="4 3" />
+      <text x="1074" y="640" text-anchor="middle" class="font-sans" font-size="11.5" font-weight="700" fill="#ffffff">langgraph</text>
+      <text x="1074" y="655" text-anchor="middle" class="font-mono" font-size="9" fill="#a1a1aa">langgraph_agent.py</text>
+    </g>
+
+    
+    <g fill="none" stroke="#71717a" stroke-width="1.2">
+      <line x1="746" y1="666" x2="835" y2="690" />
+      <line x1="910" y1="666" x2="910" y2="690" />
+      <line x1="1074" y1="666" x2="985" y2="690" />
+    </g>
+    <line x1="910" y1="666" x2="910" y2="689" stroke="#ffffff" stroke-width="1.4" class="flow-ai" />
+
+    
+    <g filter="url(#glow-soft)">
+      <rect x="672" y="692" width="476" height="52" rx="8" fill="url(#card-elevated)" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="6 3" class="border-march" />
+      
+      <path d="M 696 710 Q 696 718 704 718 Q 696 718 696 726 Q 696 718 688 718 Q 696 718 696 710 Z" fill="#ffffff" class="pulse-dot" />
+    </g>
+    <text x="910" y="714" text-anchor="middle" class="font-sans" font-size="13" font-weight="700" fill="#ffffff">Google Gemini API</text>
+    <text x="910" y="732" text-anchor="middle" class="font-mono" font-size="10" fill="#d4d4d8">temperature 0 · response_schema · hard timeouts · daily cap</text>
+
+    
+    <g fill="none" stroke="#71717a" stroke-width="1.2">
+      <path d="M 910 744 L 910 753" />
+      <path d="M 787 753 L 1033 753" />
+      <line x1="787" y1="753" x2="787" y2="760" />
+      <line x1="1033" y1="753" x2="1033" y2="760" />
+    </g>
+
+    
+    <g>
+      <rect x="672" y="760" width="230" height="62" rx="7" fill="#050505" stroke="#a1a1aa" stroke-width="1.2" stroke-dasharray="4 3" />
+      <text x="787" y="779" text-anchor="middle" class="font-sans" font-size="11" font-weight="700" fill="#ffffff">Call 1 - Intake triage</text>
+      <text x="787" y="796" text-anchor="middle" class="font-mono" font-size="9.5" fill="#a1a1aa">category · urgency · impact</text>
+      <text x="787" y="811" text-anchor="middle" class="font-mono" font-size="9.5" fill="#a1a1aa">department · defect_claim · standard</text>
+
+      <rect x="918" y="760" width="230" height="62" rx="7" fill="#050505" stroke="#a1a1aa" stroke-width="1.2" stroke-dasharray="4 3" />
+      <text x="1033" y="779" text-anchor="middle" class="font-sans" font-size="11" font-weight="700" fill="#ffffff">Call 2 - Visual forensics</text>
+      <text x="1033" y="796" text-anchor="middle" class="font-mono" font-size="9.5" fill="#a1a1aa">L3 visual sufficiency</text>
+      <text x="1033" y="811" text-anchor="middle" class="font-mono" font-size="9.5" fill="#a1a1aa">L4 claim-evidence</text>
+    </g>
+  </g>
+
+  
+  
+  <g fill="none">
+    
+    <path d="M 322 402 L 338 402" stroke="#050505" stroke-width="6" />
+    
+    <path d="M 143 360 L 143 394 Q 143 402 151 402 L 612 402 Q 620 402 620 410 L 620 488 Q 620 496 628 496 L 668 496" stroke="#71717a" stroke-width="1.3" stroke-dasharray="4 3" />
+    
+    <path d="M 143 360 L 143 394 Q 143 402 151 402 L 612 402 Q 620 402 620 410 L 620 488 Q 620 496 628 496 L 668 496" stroke="#ffffff" stroke-width="1.5" class="flow-med" marker-end="url(#arrow-white)" />
+  </g>
+  <rect x="441" y="392" width="76" height="19" rx="9.5" fill="#050505" stroke="#52525b" stroke-width="1" />
+  <text x="479" y="405" text-anchor="middle" class="font-mono" font-size="9.5" font-style="italic" fill="#ffffff">triage call</text>
+
+  
+  <g fill="none">
+    <line x1="568" y1="526" x2="668" y2="526" stroke="#71717a" stroke-width="1.3" stroke-dasharray="4 3" />
+    <line x1="568" y1="526" x2="668" y2="526" stroke="#ffffff" stroke-width="1.5" class="flow-fast" marker-end="url(#arrow-white)" />
+  </g>
+  <rect x="595" y="516" width="50" height="19" rx="9.5" fill="#050505" stroke="#71717a" stroke-width="1" />
+  <text x="620" y="529" text-anchor="middle" class="font-mono" font-size="9.5" font-style="italic" fill="#ffffff">L3 / L4</text>
+
+  
+  <g fill="none">
+    
+    <line x1="330" y1="840" x2="330" y2="882" stroke="#52525b" stroke-width="1.5" stroke-dasharray="4 3" />
+    <line x1="330" y1="840" x2="330" y2="882" stroke="#ffffff" stroke-width="1.6" class="flow-fast" marker-end="url(#arrow-white)" />
+    <rect x="342" y="852" width="96" height="19" rx="9.5" fill="#0b0b0e" stroke="#3f3f46" stroke-width="1" />
+    <text x="390" y="864.5" text-anchor="middle" class="font-mono" font-size="9.5" font-style="italic" fill="#d4d4d8">reads + writes</text>
+
+    
+    <line x1="910" y1="840" x2="910" y2="882" stroke="#52525b" stroke-width="1.5" stroke-dasharray="4 3" />
+    <line x1="910" y1="840" x2="910" y2="882" stroke="#d4d4d8" stroke-width="1.6" class="flow-ai" marker-end="url(#arrow-silver)" />
+    <rect x="922" y="852" width="114" height="19" rx="9.5" fill="#0b0b0e" stroke="#3f3f46" stroke-width="1" />
+    <text x="979" y="864.5" text-anchor="middle" class="font-mono" font-size="9.5" font-style="italic" fill="#d4d4d8">results persisted</text>
+  </g>
+
+  
+  
+  <g filter="url(#glow-soft)">
+    <rect x="70" y="886" width="540" height="82" rx="10" fill="url(#card-elevated)" stroke="#71717a" stroke-width="1.5" />
+    <rect x="74" y="890" width="532" height="74" rx="7" fill="none" stroke="#3f3f46" stroke-width="0.9" />
+    
+    <g transform="translate(94, 914)" stroke="#d4d4d8" stroke-width="1.3" fill="none">
+      <ellipse cx="10" cy="4" rx="9" ry="3.5" />
+      <path d="M 1 4 L 1 18 C 1 20 5 21.5 10 21.5 C 15 21.5 19 20 19 18 L 19 4" />
+      <path d="M 1 11 C 1 13 5 14.5 10 14.5 C 15 14.5 19 13 19 11" />
+    </g>
+  </g>
+  <text x="346" y="913" text-anchor="middle" class="font-sans" font-size="13.5" font-weight="700" fill="#ffffff">SQLite (WAL mode)</text>
+  <text x="346" y="934" text-anchor="middle" class="font-mono" font-size="10.5" fill="#d4d4d8">assets · complaints · closure_attempts · evidence_files</text>
+  <text x="346" y="952" text-anchor="middle" class="font-mono" font-size="10.5" fill="#a1a1aa">decisions · notifications · id_sequences · events</text>
+
+  
+  <g filter="url(#glow-white)">
+    <rect x="630" y="886" width="540" height="82" rx="10" fill="#0d0d11" stroke="#ffffff" stroke-width="2" />
+    <rect x="630" y="886" width="540" height="82" rx="10" fill="url(#chain-stripe)" />
+    <rect x="635" y="891" width="530" height="72" rx="6" fill="#08080b" stroke="#52525b" stroke-width="1" />
+    
+    <g transform="translate(652, 916)" stroke="#ffffff" stroke-width="1.5" fill="none">
+      <rect x="0" y="4" width="12" height="10" rx="3" />
+      <rect x="9" y="8" width="12" height="10" rx="3" />
+    </g>
+    <circle cx="1150" cy="906" r="3" fill="#ffffff" class="pulse-dot-delay" />
+  </g>
+  <text x="904" y="913" text-anchor="middle" class="font-mono" font-size="13" font-weight="700" fill="#ffffff">events - hash-chained, append-only</text>
+  <text x="904" y="934" text-anchor="middle" class="font-mono" font-size="10.5" fill="#e4e4e7">prev_hash + event_hash per row</text>
+  <text x="904" y="952" text-anchor="middle" class="font-mono" font-size="10.5" fill="#a1a1aa">SHA-256 over canonical JSON envelope</text>
+
+  
+  <text x="620" y="992" text-anchor="middle" class="font-sans" font-size="10.5" font-style="italic" fill="#a1a1aa">Evidence files: byte-for-byte originals in uploads/ via StoragePort (LocalStorage; S3/R2 drop-in)</text>
+
+  
+  <rect x="70" y="1012" width="1100" height="146" rx="10" fill="#0a0a0d" stroke="#27272a" stroke-width="1.2" />
+
+  
+  <text x="94" y="1035" class="font-mono" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ffffff">LEGEND</text>
+
+  
+  
+  <g transform="translate(94, 1046)">
+    <rect width="16" height="16" rx="3.5" fill="#18181d" stroke="#ffffff" stroke-width="1.4" />
+    <circle cx="5" cy="5" r="1.5" fill="#ffffff" />
+    <text x="24" y="12" class="font-sans" font-size="11" fill="#d4d4d8">Front end</text>
+  </g>
+
+  
+  <g transform="translate(208, 1046)">
+    <rect width="16" height="16" rx="3.5" fill="#ffffff" stroke="#ffffff" stroke-width="1" />
+    <text x="24" y="12" class="font-sans" font-size="11" fill="#d4d4d8">API</text>
+  </g>
+
+  
+  <g transform="translate(284, 1046)">
+    <rect width="16" height="16" rx="3.5" fill="#101014" stroke="#52525b" stroke-width="1.2" />
+    <text x="24" y="12" class="font-sans" font-size="11" fill="#d4d4d8">Modules</text>
+  </g>
+
+  
+  <g transform="translate(390, 1046)">
+    <rect width="16" height="16" rx="3.5" fill="#111115" stroke="#71717a" stroke-width="1.2" />
+    <rect width="4" height="16" rx="1.5" fill="#ffffff" />
+    <text x="24" y="12" class="font-sans" font-size="11" fill="#d4d4d8">Deterministic (code)</text>
+  </g>
+
+  
+  <g transform="translate(558, 1046)">
+    <rect width="16" height="16" rx="3.5" fill="#070709" stroke="#d4d4d8" stroke-width="1.2" stroke-dasharray="3 2" />
+    <text x="24" y="12" class="font-sans" font-size="11" fill="#d4d4d8">Model (Gemini)</text>
+  </g>
+
+  
+  <g transform="translate(706, 1046)">
+    <rect width="16" height="16" rx="3.5" fill="#18181d" stroke="#71717a" stroke-width="1.3" />
+    <rect x="3" y="3" width="10" height="10" rx="1.5" fill="none" stroke="#52525b" stroke-width="0.9" />
+    <text x="24" y="12" class="font-sans" font-size="11" fill="#d4d4d8">Storage</text>
+  </g>
+
+  
+  <g transform="translate(814, 1046)">
+    <rect width="16" height="16" rx="3.5" fill="#08080b" stroke="#ffffff" stroke-width="2" />
+    <rect x="4" y="4" width="8" height="8" rx="1.5" fill="none" stroke="#a1a1aa" stroke-width="1" />
+    <text x="24" y="12" class="font-sans" font-size="11" fill="#d4d4d8">Hash-chained events</text>
+  </g>
+
+  
+  <line x1="94" y1="1075" x2="1146" y2="1075" stroke="#1f1f24" stroke-width="1" />
+
+  
+  <text x="94" y="1095" class="font-mono" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ffffff">INVARIANTS</text>
+  <text x="94" y="1113" class="font-sans" font-size="10.5" fill="#d4d4d8">1. The model never sets a closure verdict. policy.py decides from typed LinkResults.</text>
+  <text x="94" y="1130" class="font-sans" font-size="10.5" fill="#d4d4d8">2. Resolved is reachable only through citizen accept (guarded by chain + quorum) or a logged reviewer override.</text>
+  <text x="94" y="1147" class="font-sans" font-size="10.5" fill="#d4d4d8">3. The intake evidentiary standard (defect_claim + evidence_required_for_closure) is fixed before any department is involved.</text>
+</svg>

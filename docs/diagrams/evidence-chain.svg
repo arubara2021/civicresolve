@@ -1,0 +1,420 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1356" width="1240" height="1356" role="img" aria-labelledby="chain-title chain-desc">
+  <title id="chain-title">CivicResolve - The Closure Evidence Chain</title>
+  <desc id="chain-desc">Closure evidence chain diagram for CivicResolve showing deterministic links L1, L2, L5a, L5b, L6, model links L3 and L4, pure policy evaluation in evaluate_chain, TRUE/FALSE state outcomes, citizen decision path to Resolved, and verdict vocabulary.</desc>
+
+  <defs>
+    <style>
+      .font-sans {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      .font-mono {
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+      }
+
+      @keyframes flowPulse {
+        from { stroke-dashoffset: 36; }
+        to   { stroke-dashoffset: 0; }
+      }
+      @keyframes flowLong {
+        from { stroke-dashoffset: 64; }
+        to   { stroke-dashoffset: 0; }
+      }
+      @keyframes pulseNode {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50%      { opacity: 0.3; transform: scale(0.84); }
+      }
+      @keyframes auraBreath {
+        0%, 100% { opacity: 0.34; }
+        50%      { opacity: 0.78; }
+      }
+      @keyframes dashMarch {
+        from { stroke-dashoffset: 24; }
+        to   { stroke-dashoffset: 0; }
+      }
+
+      .flow-fast {
+        stroke-dasharray: 5 13;
+        animation: flowPulse 1.15s linear infinite;
+      }
+      .flow-bus {
+        stroke-dasharray: 7 25;
+        animation: flowLong 2.1s linear infinite;
+      }
+      .flow-short {
+        stroke-dasharray: 8 16;
+        animation: flowPulse 0.9s linear infinite;
+      }
+      .flow-ai {
+        stroke-dasharray: 4 14;
+        animation: flowPulse 1.5s linear infinite;
+      }
+      .pulse-dot {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: pulseNode 2.4s ease-in-out infinite;
+      }
+      .pulse-dot-delay {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: pulseNode 2.4s ease-in-out 1.2s infinite;
+      }
+      .aura-breathe {
+        animation: auraBreath 3.5s ease-in-out infinite;
+      }
+      .border-march {
+        animation: dashMarch 3s linear infinite;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .flow-fast, .flow-bus, .flow-short, .flow-ai, .pulse-dot, .pulse-dot-delay, .aura-breathe, .border-march {
+          animation: none !important;
+        }
+      }
+    </style>
+
+    
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="0.85" fill="#1e1e24" />
+    </pattern>
+
+    
+    <pattern id="diag-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1" />
+    </pattern>
+
+    
+    <pattern id="hazard-stripe" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" stroke-opacity="0.72" stroke-width="2.2" />
+    </pattern>
+
+    
+    <radialGradient id="top-spotlight" cx="50%" cy="5%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.08" />
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.02" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+
+    
+    <linearGradient id="hairline-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="20%" stop-color="#ffffff" stop-opacity="0.22" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.45" />
+      <stop offset="80%" stop-color="#ffffff" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <linearGradient id="card-dark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#141418" />
+      <stop offset="100%" stop-color="#0b0b0e" />
+    </linearGradient>
+
+    <linearGradient id="card-elevated" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1c1c22" />
+      <stop offset="100%" stop-color="#101014" />
+    </linearGradient>
+
+    
+    <filter id="glow-white" x="-10%" y="-25%" width="120%" height="150%">
+      <feDropShadow dx="0" dy="0" stdDeviation="6.5" flood-color="#ffffff" flood-opacity="0.24" />
+    </filter>
+
+    <filter id="glow-soft" x="-10%" y="-20%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.65" />
+    </filter>
+
+    
+    <marker id="arrow-white" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#ffffff" />
+    </marker>
+    <marker id="arrow-silver" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#a1a1aa" />
+    </marker>
+  </defs>
+
+  
+  <rect width="1240" height="1356" rx="16" fill="#050505" />
+  <rect width="1240" height="1356" rx="16" fill="url(#dot-grid)" />
+  <rect width="1240" height="1356" rx="16" fill="url(#top-spotlight)" />
+  <rect x="0.75" y="0.75" width="1238.5" height="1354.5" rx="15.5" fill="none" stroke="#222228" stroke-width="1.5" />
+
+  
+  <g stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.5" fill="none">
+    <path d="M 18 32 L 18 18 L 32 18" />
+    <path d="M 1208 18 L 1222 18 L 1222 32" />
+    <path d="M 18 1324 L 18 1338 L 32 1338" />
+    <path d="M 1208 1338 L 1222 1338 L 1222 1324" />
+  </g>
+
+  
+  <text x="620" y="46" text-anchor="middle" class="font-sans" font-size="24" font-weight="700" letter-spacing="-0.4" fill="#ffffff">CivicResolve - The Closure Evidence Chain</text>
+  <text x="620" y="70" text-anchor="middle" class="font-sans" font-size="12.5" fill="#a1a1aa">Six independent measurements. One policy decision. The citizen decides acceptance.</text>
+  <line x1="56" y1="87" x2="1184" y2="87" stroke="url(#hairline-grad)" stroke-width="1" />
+
+  
+  <g fill="none">
+    
+    <path d="M 36 208 L 24 208 Q 18 208 18 214 L 18 756 Q 18 762 24 762 L 620 762" stroke="#3f3f46" stroke-width="1.4" />
+    <path d="M 36 419 L 18 419" stroke="#ffffff" stroke-width="1.6" />
+    
+    <path d="M 36 208 L 24 208 Q 18 208 18 214 L 18 756 Q 18 762 24 762 L 620 762" stroke="#a1a1aa" stroke-width="1.4" class="flow-bus" />
+    <path d="M 36 419 L 18 419 L 18 756 Q 18 762 24 762 L 620 762" stroke="#ffffff" stroke-width="1.8" class="flow-short" />
+    <circle cx="18" cy="419" r="3" fill="#ffffff" class="pulse-dot" />
+
+    
+    <line x1="620" y1="292" x2="620" y2="790" stroke="#3f3f46" stroke-width="1.4" />
+    <line x1="620" y1="292" x2="620" y2="790" stroke="#ffffff" stroke-width="1.6" class="flow-bus" />
+
+    
+    <path d="M 1204 208 L 1216 208 Q 1222 208 1222 214 L 1222 756 Q 1222 762 1216 762 L 620 762" stroke="#3f3f46" stroke-width="1.4" stroke-dasharray="4 3" />
+    <path d="M 1204 419 L 1222 419 L 1222 756 Q 1222 762 1216 762 L 620 762" stroke="#52525b" stroke-width="1.4" />
+    <path d="M 1204 419 L 1222 419 L 1222 756 Q 1222 762 1216 762 L 620 762" stroke="#d4d4d8" stroke-width="1.4" class="flow-bus" />
+    <circle cx="1222" cy="419" r="2.8" fill="#d4d4d8" />
+
+    
+    <path d="M 323 734 L 323 762" stroke="#52525b" stroke-width="1.5" stroke-dasharray="4 3" />
+    <path d="M 323 734 L 323 762" stroke="#ffffff" stroke-width="1.6" class="flow-ai" />
+    <path d="M 917 734 L 917 762" stroke="#52525b" stroke-width="1.5" stroke-dasharray="4 3" />
+    <path d="M 917 734 L 917 762" stroke="#ffffff" stroke-width="1.6" class="flow-ai" />
+
+    
+    <line x1="620" y1="762" x2="620" y2="790" stroke="#ffffff" stroke-width="2" marker-end="url(#arrow-white)" />
+  </g>
+
+  
+  <rect x="36" y="104" width="7" height="7" rx="1.5" fill="#ffffff" />
+  <text x="51" y="111.5" class="font-mono" font-size="11" font-weight="700" letter-spacing="0.8" fill="#ffffff">DETERMINISTIC LINKS (code, no model)</text>
+
+  
+  <g filter="url(#glow-soft)">
+    <rect x="36" y="124" width="376" height="168" rx="9" fill="url(#card-dark)" stroke="#52525b" stroke-width="1.3" />
+    <rect x="36" y="124" width="4.5" height="168" rx="2" fill="#ffffff" />
+    <line x1="54" y1="180" x2="396" y2="180" stroke="#222228" stroke-width="1" />
+  </g>
+  <text x="54" y="149" class="font-sans" font-size="13.5" font-weight="700" fill="#ffffff">L1 - Temporal integrity</text>
+  <text x="54" y="168" class="font-mono" font-size="10" fill="#a1a1aa">app/forensics/temporal.py</text>
+  
+  <rect x="312" y="135" width="84" height="21" rx="4" fill="#ffffff" />
+  <text x="354" y="149" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="700" fill="#050505">REQUIRED</text>
+  <text x="54" y="200" class="font-sans" font-size="10.5" fill="#d4d4d8">Measures: capture timestamp (EXIF or</text>
+  <text x="54" y="216" class="font-sans" font-size="10.5" fill="#d4d4d8">work_completed_at) minus complaint</text>
+  <text x="54" y="232" class="font-sans" font-size="10.5" fill="#d4d4d8">created_at against min_repair_minutes.</text>
+  <text x="54" y="258" class="font-mono" font-size="10" font-weight="600" fill="#ffffff">Threshold: min_repair_minutes (120 for</text>
+  <text x="54" y="273" class="font-mono" font-size="10" font-weight="600" fill="#ffffff">pothole; clamped by config)</text>
+
+  
+  <g filter="url(#glow-soft)">
+    <rect x="432" y="124" width="376" height="168" rx="9" fill="url(#card-dark)" stroke="#52525b" stroke-width="1.3" />
+    <rect x="432" y="124" width="4.5" height="168" rx="2" fill="#ffffff" />
+    <line x1="450" y1="180" x2="792" y2="180" stroke="#222228" stroke-width="1" />
+  </g>
+  <text x="450" y="149" class="font-sans" font-size="13.5" font-weight="700" fill="#ffffff">L2 - Geospatial consistency</text>
+  <text x="450" y="168" class="font-mono" font-size="10" fill="#a1a1aa">app/forensics/geospatial.py</text>
+  
+  <rect x="708" y="135" width="84" height="21" rx="4" fill="#ffffff" />
+  <text x="750" y="149" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="700" fill="#050505">REQUIRED</text>
+  <text x="450" y="200" class="font-sans" font-size="10.5" fill="#d4d4d8">Measures: haversine distance between</text>
+  <text x="450" y="216" class="font-sans" font-size="10.5" fill="#d4d4d8">EXIF GPS of the after photo and the</text>
+  <text x="450" y="232" class="font-sans" font-size="10.5" fill="#d4d4d8">asset centroid. Reported as claimed</text>
+  <text x="450" y="248" class="font-sans" font-size="10.5" fill="#d4d4d8">presence, never verified attendance.</text>
+  <text x="450" y="273" class="font-mono" font-size="10" font-weight="600" fill="#ffffff">Threshold: CIVIC_GEO_TOLERANCE_M (50 m)</text>
+
+  
+  <g filter="url(#glow-soft)">
+    <rect x="828" y="124" width="376" height="168" rx="9" fill="#0a0a0d" stroke="#52525b" stroke-width="1.3" stroke-dasharray="6 4" />
+    <line x1="846" y1="180" x2="1188" y2="180" stroke="#1f1f24" stroke-width="1" />
+  </g>
+  <text x="846" y="149" class="font-sans" font-size="13.5" font-weight="700" fill="#e4e4e7">L5a - Provenance (advisory)</text>
+  <text x="846" y="168" class="font-mono" font-size="10" fill="#71717a">app/forensics/provenance.py</text>
+  
+  <rect x="1104" y="135" width="84" height="21" rx="4" fill="#0d0d11" stroke="#a1a1aa" stroke-width="1.2" stroke-dasharray="3 2" />
+  <text x="1146" y="149" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="700" fill="#d4d4d8">ADVISORY</text>
+  <text x="846" y="200" class="font-sans" font-size="10.5" fill="#a1a1aa">Measures: C2PA status, editing-software</text>
+  <text x="846" y="216" class="font-sans" font-size="10.5" fill="#a1a1aa">tag (Photoshop, GIMP, Lightroom, ...),</text>
+  <text x="846" y="232" class="font-sans" font-size="10.5" fill="#a1a1aa">thumbnail aspect mismatch, camera</text>
+  <text x="846" y="248" class="font-sans" font-size="10.5" fill="#a1a1aa">make/model absent. Defaults to</text>
+  <text x="846" y="264" class="font-sans" font-size="10.5" fill="#e4e4e7">INCONCLUSIVE. Never AI-detection.</text>
+
+  
+  <rect x="36" y="316" width="7" height="7" rx="1.5" fill="#ffffff" />
+  <text x="51" y="323.5" class="font-mono" font-size="11" font-weight="700" letter-spacing="0.8" fill="#ffffff">DETERMINISTIC LINKS (continued)</text>
+
+  
+  <g filter="url(#glow-white)">
+    <rect x="36" y="336" width="574" height="166" rx="9" fill="url(#card-elevated)" stroke="#ffffff" stroke-width="1.8" />
+    <rect x="41" y="341" width="564" height="156" rx="6" fill="none" stroke="#3f3f46" stroke-width="0.9" />
+    
+    <rect x="36" y="336" width="8" height="166" rx="3" fill="url(#hazard-stripe)" />
+    <line x1="58" y1="392" x2="592" y2="392" stroke="#27272a" stroke-width="1" />
+  </g>
+  <text x="58" y="361" class="font-sans" font-size="13.5" font-weight="700" fill="#ffffff">L5b - Perceptual-hash reuse detection</text>
+  <text x="58" y="380" class="font-mono" font-size="10" fill="#d4d4d8">app/forensics/reuse.py</text>
+  
+  <rect x="478" y="347" width="114" height="22" rx="4" fill="#050505" stroke="#ffffff" stroke-width="1.6" />
+  <circle cx="489" cy="358" r="2.5" fill="#ffffff" class="pulse-dot" />
+  <text x="541" y="361.5" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="700" fill="#ffffff">SHORT-CIRCUIT</text>
+  <text x="58" y="413" class="font-sans" font-size="10.5" fill="#e4e4e7">Measures: pHash Hamming distance to prior closure AFTER photos on</text>
+  <text x="58" y="429" class="font-sans" font-size="10.5" fill="#e4e4e7">this asset or in this ward. Before photos EXCLUDED - they would</text>
+  <text x="58" y="445" class="font-sans" font-size="10.5" fill="#e4e4e7">produce false positives.</text>
+  <text x="58" y="471" class="font-mono" font-size="10" font-weight="700" fill="#ffffff">Corroboration required: byte-identical content OR tight Hamming</text>
+  <text x="58" y="486" class="font-mono" font-size="10" font-weight="700" fill="#ffffff">threshold</text>
+
+  
+  <g filter="url(#glow-soft)">
+    <rect x="630" y="336" width="574" height="166" rx="9" fill="url(#card-dark)" stroke="#52525b" stroke-width="1.3" />
+    <rect x="630" y="336" width="4.5" height="166" rx="2" fill="#ffffff" />
+    <line x1="650" y1="392" x2="1186" y2="392" stroke="#222228" stroke-width="1" />
+  </g>
+  <text x="650" y="361" class="font-sans" font-size="13.5" font-weight="700" fill="#ffffff">L6 - Text duplication</text>
+  <text x="650" y="380" class="font-mono" font-size="10" fill="#a1a1aa">app/forensics/duplication.py</text>
+  
+  <rect x="1102" y="347" width="84" height="21" rx="4" fill="#ffffff" />
+  <text x="1144" y="361" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="700" fill="#050505">REQUIRED</text>
+  <text x="650" y="413" class="font-sans" font-size="10.5" fill="#d4d4d8">Measures: exact-normalized match (typos preserved - "motarable" ≠</text>
+  <text x="650" y="429" class="font-sans" font-size="10.5" fill="#d4d4d8">"motorable") + TF-IDF cosine against the ward closure corpus.</text>
+  <text x="650" y="445" class="font-sans" font-size="10.5" fill="#d4d4d8">Returns matched ticket IDs.</text>
+  <text x="650" y="478" class="font-mono" font-size="10" font-weight="600" fill="#ffffff">Threshold: CIVIC_DUP_COSINE_THRESHOLD (0.92)</text>
+
+  
+  
+  <path d="M 39.5 524 Q 39.5 530 45.5 530 Q 39.5 530 39.5 536 Q 39.5 530 33.5 530 Q 39.5 530 39.5 524 Z" fill="#ffffff" class="pulse-dot" />
+  <text x="53" y="534" class="font-mono" font-size="11" font-weight="700" letter-spacing="0.8" fill="#e4e4e7">MODEL LINKS (one Gemini vision call, boundaries enforced in code)</text>
+
+  
+  <g filter="url(#glow-soft)">
+    <rect x="36" y="546" width="574" height="188" rx="9" fill="#0a0a0d" stroke="#a1a1aa" stroke-width="1.3" stroke-dasharray="6 4" />
+    <rect x="36" y="546" width="574" height="188" rx="9" fill="url(#diag-hatch)" />
+    <line x1="56" y1="602" x2="592" y2="602" stroke="#27272a" stroke-width="1" />
+  </g>
+  <text x="56" y="571" class="font-sans" font-size="13.5" font-weight="700" fill="#ffffff">L3 - Visual sufficiency</text>
+  <text x="56" y="590" class="font-mono" font-size="10" fill="#a1a1aa">app/forensics/visual.py + AuditorAgent</text>
+  
+  <rect x="508" y="557" width="84" height="21" rx="4" fill="#ffffff" />
+  <text x="550" y="571" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="700" fill="#050505">REQUIRED</text>
+  <text x="56" y="621" class="font-sans" font-size="10.5" fill="#d4d4d8">Measures: is the frame capable of evidencing the repair at all?</text>
+  <text x="56" y="637" class="font-sans" font-size="10.5" fill="#d4d4d8">Framing, defect-zone visibility, verdict.</text>
+  
+  <line x1="58" y1="650" x2="58" y2="696" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.5" />
+  <text x="68" y="661" class="font-mono" font-size="10" font-weight="600" fill="#ffffff">Boundary: no cited observation → INCONCLUSIVE</text>
+  <text x="68" y="677" class="font-mono" font-size="10" font-weight="600" fill="#ffffff">PASS + zone not visible → INCONCLUSIVE</text>
+  <text x="68" y="693" class="font-mono" font-size="10" font-weight="600" fill="#ffffff">FAIL below 0.55 confidence → INCONCLUSIVE</text>
+  <text x="56" y="718" class="font-sans" font-size="10" font-style="italic" fill="#a1a1aa">Degraded on model error → routed to reviewer</text>
+
+  
+  <g filter="url(#glow-soft)">
+    <rect x="630" y="546" width="574" height="188" rx="9" fill="#0a0a0d" stroke="#a1a1aa" stroke-width="1.3" stroke-dasharray="6 4" />
+    <rect x="630" y="546" width="574" height="188" rx="9" fill="url(#diag-hatch)" />
+    <line x1="650" y1="602" x2="1186" y2="602" stroke="#27272a" stroke-width="1" />
+  </g>
+  <text x="650" y="571" class="font-sans" font-size="13.5" font-weight="700" fill="#ffffff">L4 - Claim-evidence reconciliation</text>
+  <text x="650" y="590" class="font-mono" font-size="10" fill="#a1a1aa">app/forensics/visual.py + AuditorAgent</text>
+  
+  <rect x="1102" y="557" width="84" height="21" rx="4" fill="#ffffff" />
+  <text x="1144" y="571" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="700" fill="#050505">REQUIRED</text>
+  <text x="650" y="621" class="font-sans" font-size="10.5" fill="#d4d4d8">Measures: every physical claim in the closure remarks, reconciled</text>
+  <text x="650" y="637" class="font-sans" font-size="10.5" fill="#d4d4d8">against what is visible in the after photograph.</text>
+  
+  <line x1="652" y1="650" x2="652" y2="696" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.5" />
+  <text x="662" y="661" class="font-mono" font-size="10" font-weight="600" fill="#ffffff">Worst per-claim verdict wins:</text>
+  <text x="662" y="677" class="font-mono" font-size="10" font-weight="600" fill="#ffffff">SUPPORTED → PASS · PARTIAL → DEFICIENT</text>
+  <text x="662" y="693" class="font-mono" font-size="10" font-weight="600" fill="#ffffff">CONTRADICTED → FAIL · INCONCLUSIVE</text>
+  <text x="650" y="718" class="font-sans" font-size="10" font-style="italic" fill="#a1a1aa">Per-claim verdict also checked against floor</text>
+
+  
+  <rect x="562" y="751" width="116" height="21" rx="10.5" fill="#050505" stroke="#ffffff" stroke-width="1.2" />
+  <text x="620" y="765" text-anchor="middle" class="font-mono" font-size="10" font-style="italic" fill="#ffffff">six LinkResults</text>
+
+  
+  <rect x="36" y="794" width="1168" height="98" rx="10" fill="none" stroke="#ffffff" stroke-width="2.5" filter="url(#glow-white)" class="aura-breathe" />
+  <g filter="url(#glow-white)">
+    <rect x="36" y="794" width="1168" height="98" rx="10" fill="#ffffff" stroke="#ffffff" stroke-width="1.5" />
+  </g>
+  <circle cx="62" cy="843" r="4" fill="#050505" class="pulse-dot" />
+  <circle cx="1178" cy="843" r="4" fill="#050505" class="pulse-dot-delay" />
+  <text x="620" y="823" text-anchor="middle" class="font-mono" font-size="15.5" font-weight="800" fill="#050505">app/domain/policy.py - evaluate_chain</text>
+  <text x="620" y="844" text-anchor="middle" class="font-sans" font-size="11.5" font-weight="600" fill="#3f3f46">Pure function. No I/O. No model. Deterministic.</text>
+  <rect x="108" y="856" width="1024" height="24" rx="5" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="1" />
+  <text x="620" y="871.5" text-anchor="middle" class="font-mono" font-size="10" font-weight="700" fill="#050505">chain_sufficient = all required links PASS AND reuse not detected AND missing evidence = none AND inconclusive ≤ max_inconclusive</text>
+
+  
+  <g fill="none">
+    
+    <line x1="323" y1="892" x2="323" y2="926" stroke="#3f3f46" stroke-width="1.8" />
+    <line x1="323" y1="892" x2="323" y2="926" stroke="#ffffff" stroke-width="1.8" class="flow-fast" marker-end="url(#arrow-white)" />
+    
+    <line x1="917" y1="892" x2="917" y2="926" stroke="#52525b" stroke-width="1.6" stroke-dasharray="4 3" />
+    <line x1="917" y1="892" x2="917" y2="926" stroke="#a1a1aa" stroke-width="1.6" class="flow-ai" marker-end="url(#arrow-silver)" />
+  </g>
+
+  
+  
+  <g filter="url(#glow-soft)">
+    <rect x="36" y="930" width="574" height="94" rx="9" fill="url(#card-elevated)" stroke="#ffffff" stroke-width="1.6" />
+    <rect x="36" y="930" width="5" height="94" rx="2.5" fill="#ffffff" />
+  </g>
+  <text x="58" y="955" class="font-sans" font-size="13.5" font-weight="700" fill="#ffffff">Chain sufficient - TRUE</text>
+  <rect x="536" y="941" width="56" height="20" rx="4" fill="#ffffff" />
+  <text x="564" y="954.5" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="800" fill="#050505">TRUE</text>
+  <text x="58" y="977" class="font-sans" font-size="10.5" fill="#e4e4e7">State moves to In Progress / awaiting_citizen</text>
+  <text x="58" y="994" class="font-sans" font-size="10.5" fill="#d4d4d8">Citizen receives the report and decides</text>
+  <text x="58" y="1012" class="font-sans" font-size="10" font-style="italic" fill="#a1a1aa">A passing chain does not close the ticket</text>
+
+  
+  <g filter="url(#glow-soft)">
+    <rect x="630" y="930" width="574" height="94" rx="9" fill="#0a0a0d" stroke="#71717a" stroke-width="1.4" stroke-dasharray="6 4" />
+    <rect x="630" y="930" width="6" height="94" rx="2.5" fill="url(#hazard-stripe)" />
+  </g>
+  <text x="652" y="955" class="font-sans" font-size="13.5" font-weight="700" fill="#e4e4e7">Chain sufficient - FALSE</text>
+  <rect x="1124" y="941" width="62" height="20" rx="4" fill="#050505" stroke="#a1a1aa" stroke-width="1.2" stroke-dasharray="3 2" />
+  <text x="1155" y="954.5" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="700" fill="#d4d4d8">FALSE</text>
+  <text x="652" y="977" class="font-sans" font-size="10.5" fill="#d4d4d8">State moves to In Progress / disputed</text>
+  <text x="652" y="994" class="font-sans" font-size="10.5" fill="#a1a1aa">Department gets a deficiency list with remedies</text>
+  <text x="652" y="1012" class="font-sans" font-size="10" font-style="italic" fill="#a1a1aa">Every attempt appended to the passport</text>
+
+  
+  <line x1="323" y1="1024" x2="323" y2="1056" stroke="#3f3f46" stroke-width="1.8" />
+  <line x1="323" y1="1024" x2="323" y2="1056" stroke="#ffffff" stroke-width="1.8" class="flow-fast" marker-end="url(#arrow-white)" />
+
+  
+  <rect x="36" y="1060" width="1168" height="106" rx="10" fill="none" stroke="#ffffff" stroke-width="2" filter="url(#glow-white)" class="aura-breathe" />
+  <g filter="url(#glow-soft)">
+    <rect x="36" y="1060" width="1168" height="106" rx="10" fill="url(#card-elevated)" stroke="#ffffff" stroke-width="1.8" />
+    <rect x="42" y="1066" width="1156" height="94" rx="6" fill="none" stroke="#3f3f46" stroke-width="1" />
+  </g>
+  <circle cx="64" cy="1113" r="3.5" fill="#ffffff" class="pulse-dot" />
+  <circle cx="1176" cy="1113" r="3.5" fill="#ffffff" class="pulse-dot-delay" />
+  <text x="620" y="1087" text-anchor="middle" class="font-sans" font-size="15" font-weight="700" fill="#ffffff">Citizen decision - the only path to Resolved</text>
+  <text x="620" y="1111" text-anchor="middle" class="font-mono" font-size="11" fill="#e4e4e7">ACCEPT: state → Resolved / citizen_accepted · requires chain sufficient + quorum met</text>
+  <text x="620" y="1130" text-anchor="middle" class="font-mono" font-size="11" fill="#a1a1aa">REJECT: state → In Progress / disputed · rejection requires a reason (≥5 chars)</text>
+  <text x="620" y="1150" text-anchor="middle" class="font-sans" font-size="11" font-weight="700" fill="#ffffff">If passing chain + citizen reject → In Progress / escalated (routes to reviewer, not a dead end)</text>
+
+  
+  <rect x="36" y="1186" width="1168" height="146" rx="10" fill="#0a0a0d" stroke="#27272a" stroke-width="1.2" />
+  <line x1="676" y1="1202" x2="676" y2="1316" stroke="#1f1f24" stroke-width="1" />
+
+  
+  <text x="58" y="1210" class="font-mono" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ffffff">VERDICT VOCABULARY</text>
+  <text x="58" y="1232" class="font-sans" font-size="10.5" fill="#d4d4d8"><tspan class="font-mono" font-weight="700" fill="#ffffff">PASS</tspan> - evidence supports the claim; link holds</text>
+  <text x="58" y="1250" class="font-sans" font-size="10.5" fill="#d4d4d8"><tspan class="font-mono" font-weight="700" fill="#ffffff">FAIL</tspan> - evidence contradicts the claim; hard block</text>
+  <text x="58" y="1268" class="font-sans" font-size="10.5" fill="#d4d4d8"><tspan class="font-mono" font-weight="700" fill="#e4e4e7">DEFICIENT</tspan> - required evidence absent; blocks, but not proof of fraud</text>
+  <text x="58" y="1286" class="font-sans" font-size="10.5" fill="#d4d4d8"><tspan class="font-mono" font-weight="700" fill="#a1a1aa">INCONCLUSIVE</tspan> - evidence cannot support a verdict; abstention is rewarded</text>
+  <text x="58" y="1312" class="font-sans" font-size="9.5" font-style="italic" fill="#a1a1aa">Absence is DEFICIENT, never FAIL. The system reports what the evidence supports and abstains when it is not there.</text>
+
+  
+  <text x="698" y="1210" class="font-mono" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ffffff">REQUIRED VS ADVISORY</text>
+
+  
+  <rect x="698" y="1222" width="14" height="14" rx="3" fill="#ffffff" />
+  <text x="720" y="1233" class="font-sans" font-size="10.5" fill="#d4d4d8"><tspan class="font-mono" font-weight="700" fill="#ffffff">REQUIRED</tspan> - 5 links: L1, L2, L3, L4, L6</text>
+
+  
+  <rect x="698" y="1246" width="14" height="14" rx="3" fill="#0d0d11" stroke="#a1a1aa" stroke-width="1.2" stroke-dasharray="3 2" />
+  <text x="720" y="1257" class="font-sans" font-size="10.5" fill="#d4d4d8"><tspan class="font-mono" font-weight="700" fill="#d4d4d8">ADVISORY</tspan> - L5a provenance (inconclusive allowed)</text>
+
+  
+  <rect x="698" y="1270" width="14" height="14" rx="3" fill="#050505" stroke="#ffffff" stroke-width="1.6" />
+  <circle cx="705" cy="1277" r="2.4" fill="#ffffff" />
+  <text x="720" y="1281" class="font-sans" font-size="10.5" fill="#d4d4d8"><tspan class="font-mono" font-weight="700" fill="#ffffff">SHORT-CIRCUIT</tspan> - L5b reuse blocks regardless of other links</text>
+
+  <text x="698" y="1312" class="font-sans" font-size="10" font-style="italic" fill="#a1a1aa">Policy caps inconclusive required links at max_inconclusive (default 1)</text>
+</svg>

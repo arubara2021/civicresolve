@@ -1,0 +1,437 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1200" width="1400" height="1200" role="img" aria-labelledby="prio-title prio-desc">
+  <title id="prio-title">CivicResolve - Priority Composition</title>
+  <desc id="prio-desc">Priority composition diagram for CivicResolve showing the weighted arithmetic formula (0.45 urgency + 0.30 impact + 0.25 history), urgency weights P1-P4, public impact score factors, passport history risk coefficients with a 100 cap, separate urgency band escalation rule, and a worked comparison between a new asset (54.9) and a chronic asset (79.9, +25.0 points).</desc>
+
+  <defs>
+    <style>
+      .font-sans {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      .font-mono {
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+      }
+
+      @keyframes flowUp {
+        from { stroke-dashoffset: 32; }
+        to   { stroke-dashoffset: 0; }
+      }
+      @keyframes flowRight {
+        from { stroke-dashoffset: 36; }
+        to   { stroke-dashoffset: 0; }
+      }
+      @keyframes pulseNode {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50%      { opacity: 0.3; transform: scale(0.84); }
+      }
+      @keyframes auraBreath {
+        0%, 100% { opacity: 0.32; }
+        50%      { opacity: 0.78; }
+      }
+      @keyframes scanSweep {
+        0%   { transform: translateX(0px); opacity: 0; }
+        15%  { opacity: 0.9; }
+        85%  { opacity: 0.9; }
+        100% { transform: translateX(300px); opacity: 0; }
+      }
+
+      .flow-up {
+        stroke-dasharray: 5 11;
+        animation: flowUp 1.15s linear infinite;
+      }
+      .flow-right {
+        stroke-dasharray: 6 12;
+        animation: flowRight 1.3s linear infinite;
+      }
+      .pulse-dot {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: pulseNode 2.4s ease-in-out infinite;
+      }
+      .pulse-dot-delay {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: pulseNode 2.4s ease-in-out 1.2s infinite;
+      }
+      .aura-breathe {
+        animation: auraBreath 3.5s ease-in-out infinite;
+      }
+      .scan-bar {
+        animation: scanSweep 3.2s ease-in-out infinite;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .flow-up, .flow-right, .pulse-dot, .pulse-dot-delay, .aura-breathe, .scan-bar {
+          animation: none !important;
+        }
+      }
+    </style>
+
+    
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="0.85" fill="#1e1e24" />
+    </pattern>
+
+    
+    <pattern id="diag-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ffffff" stroke-opacity="0.05" stroke-width="1" />
+    </pattern>
+
+    
+    <pattern id="hazard-stripe" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" stroke-opacity="0.78" stroke-width="2.2" />
+    </pattern>
+
+    
+    <radialGradient id="top-spotlight" cx="50%" cy="5%" r="52%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.08" />
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.02" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+
+    
+    <linearGradient id="hairline-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="20%" stop-color="#ffffff" stop-opacity="0.22" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.45" />
+      <stop offset="80%" stop-color="#ffffff" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <linearGradient id="impact-mono" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#27272a" />
+      <stop offset="50%" stop-color="#8b8b96" />
+      <stop offset="100%" stop-color="#ffffff" />
+    </linearGradient>
+
+    
+    <linearGradient id="shimmer-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <linearGradient id="card-dark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#141418" />
+      <stop offset="100%" stop-color="#0b0b0e" />
+    </linearGradient>
+
+    <linearGradient id="card-elevated" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1c1c22" />
+      <stop offset="100%" stop-color="#101014" />
+    </linearGradient>
+
+    
+    <filter id="glow-white" x="-12%" y="-25%" width="124%" height="150%">
+      <feDropShadow dx="0" dy="0" stdDeviation="6.5" flood-color="#ffffff" flood-opacity="0.26" />
+    </filter>
+
+    <filter id="glow-soft" x="-10%" y="-20%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.65" />
+    </filter>
+
+    
+    <marker id="arrow-white" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#ffffff" />
+    </marker>
+    <marker id="arrow-silver" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#a1a1aa" />
+    </marker>
+
+    
+    <clipPath id="impact-clip">
+      <rect x="526" y="374" width="348" height="16" rx="8" />
+    </clipPath>
+  </defs>
+
+  
+  <rect width="1400" height="1200" rx="16" fill="#050505" />
+  <rect width="1400" height="1200" rx="16" fill="url(#dot-grid)" />
+  <rect width="1400" height="1200" rx="16" fill="url(#top-spotlight)" />
+  <rect x="0.75" y="0.75" width="1398.5" height="1198.5" rx="15.5" fill="none" stroke="#222228" stroke-width="1.5" />
+
+  
+  <g stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.5" fill="none">
+    <path d="M 20 34 L 20 20 L 34 20" />
+    <path d="M 1366 20 L 1380 20 L 1380 34" />
+    <path d="M 20 1166 L 20 1180 L 34 1180" />
+    <path d="M 1366 1180 L 1380 1180 L 1380 1166" />
+  </g>
+
+  
+  <text x="700" y="46" text-anchor="middle" class="font-sans" font-size="24" font-weight="700" letter-spacing="-0.4" fill="#ffffff">CivicResolve - Priority Composition</text>
+  <text x="700" y="70" text-anchor="middle" class="font-sans" font-size="12.5" fill="#a1a1aa">Pure arithmetic. No model. The passport history makes the score intelligent.</text>
+  <line x1="44" y1="87" x2="1356" y2="87" stroke="url(#hairline-grad)" stroke-width="1" />
+
+  
+  <g filter="url(#glow-soft)">
+    <rect x="44" y="104" width="1312" height="166" rx="12" fill="#09090c" stroke="#52525b" stroke-width="1.5" />
+    <rect x="44" y="104" width="1312" height="3" rx="1.5" fill="#ffffff" />
+  </g>
+  <text x="700" y="127" text-anchor="middle" class="font-mono" font-size="11.5" font-weight="700" letter-spacing="1.6" fill="#ffffff">THE FORMULA</text>
+
+  
+  <rect x="70" y="142" width="252" height="84" rx="8" fill="url(#card-dark)" stroke="#3f3f46" stroke-width="1.2" />
+  <text x="196" y="177" text-anchor="middle" class="font-mono" font-size="30" font-weight="800" fill="#ffffff">0.45</text>
+  <text x="196" y="199" text-anchor="middle" class="font-mono" font-size="12" fill="#e4e4e7">× urgency_weight</text>
+  <text x="196" y="216" text-anchor="middle" class="font-sans" font-size="9.5" fill="#a1a1aa">P1-P4 numeric</text>
+
+  
+  <text x="352" y="194" text-anchor="middle" class="font-mono" font-size="28" font-weight="700" fill="#71717a">+</text>
+
+  
+  <rect x="382" y="142" width="252" height="84" rx="8" fill="url(#card-dark)" stroke="#3f3f46" stroke-width="1.2" />
+  <text x="508" y="177" text-anchor="middle" class="font-mono" font-size="30" font-weight="800" fill="#ffffff">0.30</text>
+  <text x="508" y="199" text-anchor="middle" class="font-mono" font-size="12" fill="#e4e4e7">× impact_score</text>
+  <text x="508" y="216" text-anchor="middle" class="font-sans" font-size="9.5" fill="#a1a1aa">0-100 from triage</text>
+
+  
+  <text x="664" y="194" text-anchor="middle" class="font-mono" font-size="28" font-weight="700" fill="#71717a">+</text>
+
+  
+  <rect x="694" y="142" width="252" height="84" rx="8" fill="url(#card-elevated)" stroke="#a1a1aa" stroke-width="1.3" />
+  <text x="820" y="177" text-anchor="middle" class="font-mono" font-size="30" font-weight="800" fill="#ffffff">0.25</text>
+  <text x="820" y="199" text-anchor="middle" class="font-mono" font-size="12" fill="#e4e4e7">× history_risk</text>
+  <text x="820" y="216" text-anchor="middle" class="font-sans" font-size="9.5" fill="#d4d4d8">capped at 100</text>
+
+  
+  <text x="976" y="194" text-anchor="middle" class="font-mono" font-size="28" font-weight="700" fill="#ffffff">=</text>
+
+  
+  <rect x="1008" y="142" width="322" height="84" rx="9" fill="none" stroke="#ffffff" stroke-width="2.5" filter="url(#glow-white)" class="aura-breathe" />
+  <g filter="url(#glow-white)">
+    <rect x="1008" y="142" width="322" height="84" rx="9" fill="#ffffff" stroke="#ffffff" stroke-width="1.5" />
+    <circle cx="1028" cy="184" r="3.5" fill="#050505" class="pulse-dot" />
+    <circle cx="1310" cy="184" r="3.5" fill="#050505" class="pulse-dot-delay" />
+  </g>
+  <text x="1169" y="178" text-anchor="middle" class="font-mono" font-size="15" font-weight="800" letter-spacing="0.6" fill="#050505">PRIORITY SCORE</text>
+  <text x="1169" y="201" text-anchor="middle" class="font-sans" font-size="11" font-weight="600" fill="#3f3f46">0-100, sorted descending</text>
+
+  
+  <text x="700" y="253" text-anchor="middle" class="font-mono" font-size="10" fill="#d4d4d8">weights must sum to 1.0 - validated at startup (Settings._enforce_invariants)</text>
+
+  
+  <g fill="none">
+    
+    <line x1="254" y1="302" x2="254" y2="274" stroke="#3f3f46" stroke-width="1.6" />
+    <line x1="254" y1="302" x2="254" y2="274" stroke="#ffffff" stroke-width="1.6" class="flow-up" marker-end="url(#arrow-white)" />
+    
+    <line x1="700" y1="302" x2="700" y2="274" stroke="#3f3f46" stroke-width="1.6" />
+    <line x1="700" y1="302" x2="700" y2="274" stroke="#ffffff" stroke-width="1.6" class="flow-up" marker-end="url(#arrow-white)" />
+    
+    <line x1="1146" y1="302" x2="1146" y2="274" stroke="#3f3f46" stroke-width="1.6" />
+    <line x1="1146" y1="302" x2="1146" y2="274" stroke="#ffffff" stroke-width="1.8" class="flow-up" marker-end="url(#arrow-white)" />
+  </g>
+
+  
+
+  
+  <g filter="url(#glow-soft)">
+    <rect x="44" y="304" width="420" height="402" rx="10" fill="url(#card-dark)" stroke="#52525b" stroke-width="1.4" />
+    <rect x="44" y="304" width="420" height="3" rx="1.5" fill="#ffffff" />
+  </g>
+  <text x="254" y="334" text-anchor="middle" class="font-sans" font-size="15" font-weight="700" fill="#ffffff">Urgency weight</text>
+  <text x="254" y="353" text-anchor="middle" class="font-mono" font-size="10.5" fill="#a1a1aa">app/domain/enums.py</text>
+  <text x="254" y="369" text-anchor="middle" class="font-mono" font-size="10" fill="#71717a">_URGENCY_WEIGHTS</text>
+
+  
+  <rect x="70" y="384" width="368" height="44" rx="6" fill="#0d0d11" stroke="#ffffff" stroke-width="1.3" />
+  <rect x="70" y="384" width="5" height="44" rx="2" fill="#ffffff" />
+  <rect x="86" y="396" width="34" height="20" rx="4" fill="#ffffff" />
+  <text x="103" y="410" text-anchor="middle" class="font-mono" font-size="11" font-weight="800" fill="#050505">P1</text>
+  <text x="134" y="411" class="font-sans" font-size="11.5" font-weight="600" fill="#ffffff">Critical</text>
+  <rect x="260" y="403" width="110" height="6" rx="3" fill="#27272a" />
+  <rect x="260" y="403" width="110" height="6" rx="3" fill="#ffffff" />
+  <text x="422" y="412" text-anchor="end" class="font-mono" font-size="15" font-weight="800" fill="#ffffff">100</text>
+
+  
+  <rect x="70" y="436" width="368" height="44" rx="6" fill="#0d0d11" stroke="#52525b" stroke-width="1.1" />
+  <rect x="86" y="448" width="34" height="20" rx="4" fill="#27272a" stroke="#d4d4d8" stroke-width="1" />
+  <text x="103" y="462" text-anchor="middle" class="font-mono" font-size="11" font-weight="700" fill="#ffffff">P2</text>
+  <text x="134" y="463" class="font-sans" font-size="11.5" fill="#e4e4e7">High</text>
+  <rect x="260" y="455" width="110" height="6" rx="3" fill="#27272a" />
+  <rect x="260" y="455" width="77" height="6" rx="3" fill="#d4d4d8" />
+  <text x="422" y="464" text-anchor="end" class="font-mono" font-size="15" font-weight="700" fill="#e4e4e7">70</text>
+
+  
+  <rect x="70" y="488" width="368" height="44" rx="6" fill="#0d0d11" stroke="#3f3f46" stroke-width="1.1" />
+  <rect x="86" y="500" width="34" height="20" rx="4" fill="#18181d" stroke="#71717a" stroke-width="1" />
+  <text x="103" y="514" text-anchor="middle" class="font-mono" font-size="11" font-weight="700" fill="#d4d4d8">P3</text>
+  <text x="134" y="515" class="font-sans" font-size="11.5" fill="#d4d4d8">Moderate</text>
+  <rect x="260" y="507" width="110" height="6" rx="3" fill="#27272a" />
+  <rect x="260" y="507" width="44" height="6" rx="3" fill="#a1a1aa" />
+  <text x="422" y="516" text-anchor="end" class="font-mono" font-size="15" font-weight="700" fill="#d4d4d8">40</text>
+
+  
+  <rect x="70" y="540" width="368" height="44" rx="6" fill="#0a0a0d" stroke="#27272a" stroke-width="1.1" />
+  <rect x="86" y="552" width="34" height="20" rx="4" fill="#121216" stroke="#52525b" stroke-width="1" />
+  <text x="103" y="566" text-anchor="middle" class="font-mono" font-size="11" font-weight="700" fill="#a1a1aa">P4</text>
+  <text x="134" y="567" class="font-sans" font-size="11.5" fill="#a1a1aa">Low</text>
+  <rect x="260" y="559" width="110" height="6" rx="3" fill="#27272a" />
+  <rect x="260" y="559" width="17" height="6" rx="3" fill="#71717a" />
+  <text x="422" y="568" text-anchor="end" class="font-mono" font-size="15" font-weight="700" fill="#a1a1aa">15</text>
+
+  
+  <text x="254" y="614" text-anchor="middle" class="font-sans" font-size="10" font-style="italic" fill="#a1a1aa">Assessed by the intake Gemini call.</text>
+  <text x="254" y="630" text-anchor="middle" class="font-sans" font-size="10" font-style="italic" fill="#a1a1aa">May be escalated one band by history rules.</text>
+  <line x1="70" y1="646" x2="438" y2="646" stroke="#222228" stroke-width="1" />
+  <text x="254" y="666" text-anchor="middle" class="font-mono" font-size="10" fill="#a1a1aa">Contribution: 0.45 × weight</text>
+  <text x="254" y="687" text-anchor="middle" class="font-mono" font-size="11" font-weight="700" fill="#ffffff">P1 adds 45 · P4 adds 6.75</text>
+
+  
+  <g filter="url(#glow-soft)">
+    <rect x="490" y="304" width="420" height="402" rx="10" fill="#0a0a0d" stroke="#52525b" stroke-width="1.4" stroke-dasharray="6 4" />
+    <rect x="490" y="304" width="420" height="402" rx="10" fill="url(#diag-hatch)" />
+    <rect x="490" y="304" width="420" height="3" rx="1.5" fill="#a1a1aa" />
+  </g>
+  <text x="700" y="334" text-anchor="middle" class="font-sans" font-size="15" font-weight="700" fill="#ffffff">Public impact score</text>
+  <text x="700" y="353" text-anchor="middle" class="font-mono" font-size="10.5" fill="#a1a1aa">TriageResult.public_impact.score</text>
+
+  
+  <rect x="526" y="374" width="348" height="16" rx="8" fill="url(#impact-mono)" stroke="#3f3f46" stroke-width="1" />
+  <g clip-path="url(#impact-clip)">
+    <rect x="526" y="374" width="56" height="16" fill="url(#shimmer-grad)" class="scan-bar" />
+  </g>
+  <text x="526" y="408" class="font-mono" font-size="10" fill="#a1a1aa">0</text>
+  <text x="700" y="408" text-anchor="middle" class="font-mono" font-size="10" fill="#d4d4d8">50</text>
+  <text x="874" y="408" text-anchor="end" class="font-mono" font-size="10" font-weight="700" fill="#ffffff">100</text>
+
+  <text x="700" y="434" text-anchor="middle" class="font-sans" font-size="11" font-weight="600" fill="#e4e4e7">Factors the triage call weighs:</text>
+
+  
+  <g>
+    <rect x="520" y="446" width="360" height="32" rx="5" fill="#0d0d11" stroke="#3f3f46" stroke-width="1" />
+    <circle cx="534" cy="462" r="2.2" fill="#ffffff" />
+    <text x="546" y="466" class="font-sans" font-size="10.5" fill="#e4e4e7">Proximity to school / hospital / market / transit</text>
+
+    <rect x="520" y="484" width="360" height="32" rx="5" fill="#0d0d11" stroke="#3f3f46" stroke-width="1" />
+    <circle cx="534" cy="500" r="2.2" fill="#ffffff" />
+    <text x="546" y="504" class="font-sans" font-size="10.5" fill="#e4e4e7">Arterial road vs residential lane</text>
+
+    <rect x="520" y="522" width="360" height="32" rx="5" fill="#0d0d11" stroke="#3f3f46" stroke-width="1" />
+    <circle cx="534" cy="538" r="2.2" fill="#ffffff" />
+    <text x="546" y="542" class="font-sans" font-size="10.5" fill="#e4e4e7">Injury risk to pedestrians or two-wheelers</text>
+
+    <rect x="520" y="560" width="360" height="32" rx="5" fill="#0d0d11" stroke="#3f3f46" stroke-width="1" />
+    <circle cx="534" cy="576" r="2.2" fill="#ffffff" />
+    <text x="546" y="580" class="font-sans" font-size="10.5" fill="#e4e4e7">Population density of affected area</text>
+  </g>
+
+  
+  <text x="700" y="614" text-anchor="middle" class="font-sans" font-size="10" font-style="italic" fill="#a1a1aa">Each factor is also recorded in</text>
+  <text x="700" y="630" text-anchor="middle" class="font-mono" font-size="9.5" font-style="italic" fill="#d4d4d8">public_impact.factors for audit</text>
+  <line x1="520" y1="646" x2="880" y2="646" stroke="#222228" stroke-width="1" />
+  <text x="700" y="666" text-anchor="middle" class="font-mono" font-size="10" fill="#a1a1aa">Contribution: 0.30 × score</text>
+  <text x="700" y="687" text-anchor="middle" class="font-mono" font-size="11" font-weight="700" fill="#ffffff">Score 78 adds 23.4</text>
+
+  
+  <g filter="url(#glow-soft)">
+    <rect x="936" y="304" width="420" height="402" rx="10" fill="url(#card-elevated)" stroke="#ffffff" stroke-width="1.6" />
+    <rect x="941" y="309" width="410" height="392" rx="7" fill="none" stroke="#3f3f46" stroke-width="0.9" />
+    <circle cx="1338" cy="322" r="3" fill="#ffffff" class="pulse-dot" />
+  </g>
+  <text x="1146" y="334" text-anchor="middle" class="font-sans" font-size="15" font-weight="700" fill="#ffffff">History risk</text>
+  <text x="1146" y="353" text-anchor="middle" class="font-mono" font-size="10.5" fill="#d4d4d8">app/domain/priority.py</text>
+  <text x="1146" y="369" text-anchor="middle" class="font-mono" font-size="10" fill="#a1a1aa">history_risk(snapshot)</text>
+
+  
+  <rect x="962" y="384" width="368" height="44" rx="6" fill="#0b0b0e" stroke="#52525b" stroke-width="1.2" />
+  <text x="982" y="411" class="font-sans" font-size="11.5" fill="#e4e4e7">failed closure attempt</text>
+  <text x="1312" y="412" text-anchor="end" class="font-mono" font-size="15" font-weight="700" fill="#ffffff">+15</text>
+
+  <rect x="962" y="436" width="368" height="44" rx="6" fill="#0b0b0e" stroke="#52525b" stroke-width="1.2" />
+  <text x="982" y="463" class="font-sans" font-size="11.5" fill="#e4e4e7">reopen</text>
+  <text x="1312" y="464" text-anchor="end" class="font-mono" font-size="15" font-weight="700" fill="#ffffff">+20</text>
+
+  <rect x="962" y="488" width="368" height="44" rx="6" fill="#0b0b0e" stroke="#52525b" stroke-width="1.2" />
+  <text x="982" y="515" class="font-sans" font-size="11.5" fill="#e4e4e7">open age (per day)</text>
+  <text x="1312" y="516" text-anchor="end" class="font-mono" font-size="15" font-weight="700" fill="#ffffff">+2</text>
+
+  
+  <rect x="962" y="540" width="368" height="44" rx="6" fill="#16161c" stroke="#ffffff" stroke-width="1.5" />
+  <rect x="962" y="540" width="7" height="44" rx="2.5" fill="url(#hazard-stripe)" />
+  <text x="984" y="567" class="font-mono" font-size="11.5" font-weight="700" fill="#ffffff">CAP (hard ceiling)</text>
+  <text x="1312" y="568" text-anchor="end" class="font-mono" font-size="15.5" font-weight="800" fill="#ffffff">100</text>
+
+  
+  <text x="1146" y="614" text-anchor="middle" class="font-sans" font-size="10" font-style="italic" fill="#d4d4d8">A brand-new asset scores 0</text>
+  <text x="1146" y="630" text-anchor="middle" class="font-sans" font-size="10" font-style="italic" fill="#d4d4d8">A chronic asset caps at 100</text>
+  <line x1="962" y1="646" x2="1330" y2="646" stroke="#27272a" stroke-width="1" />
+  <text x="1146" y="666" text-anchor="middle" class="font-mono" font-size="10" fill="#a1a1aa">Contribution: 0.25 × risk</text>
+  <text x="1146" y="687" text-anchor="middle" class="font-mono" font-size="11" font-weight="700" fill="#ffffff">Risk 100 adds 25</text>
+
+  
+  <rect x="44" y="730" width="1312" height="148" rx="10" fill="none" stroke="#ffffff" stroke-width="2" filter="url(#glow-white)" class="aura-breathe" />
+  <g filter="url(#glow-soft)">
+    <rect x="44" y="730" width="1312" height="148" rx="10" fill="url(#card-elevated)" stroke="#ffffff" stroke-width="1.8" />
+    <rect x="44" y="730" width="8.5" height="148" rx="3" fill="url(#hazard-stripe)" />
+    <circle cx="1336" cy="750" r="3.5" fill="#ffffff" class="pulse-dot" />
+  </g>
+  <text x="700" y="757" text-anchor="middle" class="font-mono" font-size="13.5" font-weight="800" letter-spacing="0.8" fill="#ffffff">ESCALATION RULE - separate from the score</text>
+  <text x="700" y="783" text-anchor="middle" class="font-mono" font-size="12.5" font-weight="700" fill="#ffffff">If reopen_count ≥ 2  OR  failed_closure_attempts ≥ 3</text>
+  <text x="700" y="803" text-anchor="middle" class="font-sans" font-size="12" font-weight="600" fill="#e4e4e7">→ escalate the urgency band by one step (saturates at P1)</text>
+  <text x="700" y="827" text-anchor="middle" class="font-sans" font-size="10.5" fill="#d4d4d8">The score is NOT recomputed after escalation. Assessed and final urgency are both stored.</text>
+  <text x="700" y="846" text-anchor="middle" class="font-mono" font-size="10.5" font-style="italic" fill="#ffffff">P2 → P1 · P3 → P2 · P4 → P3 · P1 → P1</text>
+  <text x="700" y="865" text-anchor="middle" class="font-mono" font-size="9.5" fill="#a1a1aa">thresholds configurable: CIVIC_ESCALATE_REOPENS, CIVIC_ESCALATE_FAILED_CLOSURES</text>
+
+  
+  <g filter="url(#glow-soft)">
+    <rect x="44" y="902" width="1312" height="270" rx="12" fill="#09090c" stroke="#3f3f46" stroke-width="1.4" />
+  </g>
+  <text x="700" y="930" text-anchor="middle" class="font-mono" font-size="12.5" font-weight="700" letter-spacing="1" fill="#ffffff">WORKED EXAMPLE - the same pothole report, two assets</text>
+
+  
+  <rect x="72" y="948" width="464" height="202" rx="9" fill="url(#card-dark)" stroke="#3f3f46" stroke-width="1.2" />
+  <text x="304" y="973" text-anchor="middle" class="font-mono" font-size="12" font-weight="700" fill="#ffffff">NEW ASSET (no history)</text>
+  <text x="304" y="991" text-anchor="middle" class="font-sans" font-size="10" fill="#a1a1aa">AST-9999 · pothole near school gate</text>
+  <line x1="96" y1="1002" x2="512" y2="1002" stroke="#222228" stroke-width="1" />
+
+  <text x="100" y="1024" class="font-sans" font-size="11" fill="#a1a1aa">Assessed urgency</text>
+  <text x="508" y="1024" text-anchor="end" class="font-mono" font-size="11" fill="#e4e4e7">P2 → 70</text>
+  <text x="100" y="1044" class="font-sans" font-size="11" fill="#a1a1aa">Impact score</text>
+  <text x="508" y="1044" text-anchor="end" class="font-mono" font-size="11" fill="#e4e4e7">78</text>
+  <text x="100" y="1064" class="font-sans" font-size="11" fill="#a1a1aa">History risk</text>
+  <text x="508" y="1064" text-anchor="end" class="font-mono" font-size="11" fill="#a1a1aa">0</text>
+
+  <line x1="96" y1="1076" x2="512" y2="1076" stroke="#222228" stroke-width="1" />
+  <text x="100" y="1096" class="font-mono" font-size="10.5" fill="#d4d4d8">0.45×70 + 0.30×78 + 0.25×0</text>
+  <text x="100" y="1115" class="font-mono" font-size="10.5" fill="#a1a1aa">= 31.5 + 23.4 + 0</text>
+  <text x="100" y="1138" class="font-mono" font-size="12" font-weight="700" fill="#ffffff">= 54.9 · P2 · not escalated</text>
+
+  
+  <text x="700" y="973" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#e4e4e7">Same report · same day</text>
+
+  
+  <line x1="548" y1="1048" x2="848" y2="1048" stroke="#3f3f46" stroke-width="1.6" />
+  <line x1="548" y1="1048" x2="848" y2="1048" stroke="#ffffff" stroke-width="1.8" class="flow-right" marker-end="url(#arrow-white)" />
+
+  
+  <rect x="614" y="1002" width="172" height="92" rx="12" fill="none" stroke="#ffffff" stroke-width="2" filter="url(#glow-white)" class="aura-breathe" />
+  <rect x="614" y="1002" width="172" height="92" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1.5" />
+  <text x="700" y="1055" text-anchor="middle" class="font-mono" font-size="38" font-weight="800" fill="#050505">+25.0</text>
+  <text x="700" y="1078" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" letter-spacing="1" fill="#3f3f46">points</text>
+
+  <text x="700" y="1121" text-anchor="middle" class="font-sans" font-size="10" font-style="italic" fill="#d4d4d8">from the passport alone</text>
+  <text x="700" y="1137" text-anchor="middle" class="font-sans" font-size="10" font-style="italic" fill="#a1a1aa">the model does not see this</text>
+
+  
+  <rect x="864" y="948" width="464" height="202" rx="9" fill="url(#card-elevated)" stroke="#ffffff" stroke-width="1.6" />
+  <rect x="864" y="948" width="5" height="202" rx="2.5" fill="#ffffff" />
+  <circle cx="1312" cy="964" r="2.8" fill="#ffffff" class="pulse-dot-delay" />
+  <text x="1096" y="973" text-anchor="middle" class="font-mono" font-size="11.5" font-weight="700" fill="#ffffff">CHRONIC ASSET (five reopens, one failed attempt)</text>
+  <text x="1096" y="991" text-anchor="middle" class="font-sans" font-size="10" fill="#d4d4d8">AST-0042 · the exact same report</text>
+  <line x1="888" y1="1002" x2="1304" y2="1002" stroke="#27272a" stroke-width="1" />
+
+  <text x="892" y="1024" class="font-sans" font-size="11" fill="#a1a1aa">Assessed urgency</text>
+  <text x="1300" y="1024" text-anchor="end" class="font-mono" font-size="11" fill="#e4e4e7">P2 → 70</text>
+  <text x="892" y="1044" class="font-sans" font-size="11" fill="#a1a1aa">Impact score</text>
+  <text x="1300" y="1044" text-anchor="end" class="font-mono" font-size="11" fill="#e4e4e7">78</text>
+  <text x="892" y="1064" class="font-sans" font-size="11" fill="#ffffff" font-weight="600">History risk</text>
+  <text x="1300" y="1064" text-anchor="end" class="font-mono" font-size="11" font-weight="700" fill="#ffffff">100 (capped)</text>
+
+  <line x1="888" y1="1076" x2="1304" y2="1076" stroke="#27272a" stroke-width="1" />
+  <text x="892" y="1096" class="font-mono" font-size="10.5" fill="#e4e4e7">0.45×70 + 0.30×78 + 0.25×100</text>
+  <text x="892" y="1115" class="font-mono" font-size="10.5" fill="#d4d4d8">= 31.5 + 23.4 + 25</text>
+  <text x="892" y="1138" class="font-mono" font-size="12" font-weight="800" fill="#ffffff">= 79.9 · final urgency P1 (escalated)</text>
+</svg>

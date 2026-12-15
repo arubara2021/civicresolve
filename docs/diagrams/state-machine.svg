@@ -1,0 +1,499 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1304" width="1400" height="1304" role="img" aria-labelledby="sm-title sm-desc">
+  <title id="sm-title">CivicResolve - Closure Protocol State Machine</title>
+  <desc id="sm-desc">Closure protocol state machine for CivicResolve showing TRIAGED, ASSIGNED, WORKING, AUDITING, AWAITING, DISPUTED, ESCALATED, RESOLVED (citizen_accepted and reviewer_override), REOPENED, all explicit actor transitions, guards, and the key invariant that no department path reaches Resolved.</desc>
+
+  <defs>
+    <style>
+      .font-sans {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      }
+      .font-mono {
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+      }
+
+      @keyframes flowFast {
+        from { stroke-dashoffset: 36; }
+        to   { stroke-dashoffset: 0; }
+      }
+      @keyframes flowMed {
+        from { stroke-dashoffset: 56; }
+        to   { stroke-dashoffset: 0; }
+      }
+      @keyframes flowSlow {
+        from { stroke-dashoffset: 72; }
+        to   { stroke-dashoffset: 0; }
+      }
+      @keyframes pulseNode {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50%      { opacity: 0.3; transform: scale(0.84); }
+      }
+      @keyframes auraBreath {
+        0%, 100% { opacity: 0.32; }
+        50%      { opacity: 0.78; }
+      }
+
+      .flow-fast {
+        stroke-dasharray: 6 12;
+        animation: flowFast 1.05s linear infinite;
+      }
+      .flow-med {
+        stroke-dasharray: 7 21;
+        animation: flowMed 1.75s linear infinite;
+      }
+      .flow-slow {
+        stroke-dasharray: 8 28;
+        animation: flowSlow 2.4s linear infinite;
+      }
+      .flow-reviewer {
+        stroke-dasharray: 10 8;
+        animation: flowFast 1.3s linear infinite;
+      }
+      .pulse-dot {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: pulseNode 2.4s ease-in-out infinite;
+      }
+      .pulse-dot-delay {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: pulseNode 2.4s ease-in-out 1.2s infinite;
+      }
+      .aura-breathe {
+        animation: auraBreath 3.4s ease-in-out infinite;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .flow-fast, .flow-med, .flow-slow, .flow-reviewer, .pulse-dot, .pulse-dot-delay, .aura-breathe {
+          animation: none !important;
+        }
+      }
+    </style>
+
+    
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="0.85" fill="#1e1e24" />
+    </pattern>
+
+    
+    <pattern id="diag-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#ffffff" stroke-opacity="0.065" stroke-width="1" />
+    </pattern>
+
+    
+    <pattern id="hazard-stripe" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" stroke-opacity="0.78" stroke-width="2.2" />
+    </pattern>
+
+    
+    <radialGradient id="top-spotlight" cx="50%" cy="5%" r="52%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.08" />
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.02" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+
+    
+    <linearGradient id="hairline-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+      <stop offset="20%" stop-color="#ffffff" stop-opacity="0.22" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.45" />
+      <stop offset="80%" stop-color="#ffffff" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <linearGradient id="card-dark" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#141418" />
+      <stop offset="100%" stop-color="#0b0b0e" />
+    </linearGradient>
+
+    <linearGradient id="card-elevated" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1c1c22" />
+      <stop offset="100%" stop-color="#101014" />
+    </linearGradient>
+
+    
+    <filter id="glow-white" x="-12%" y="-25%" width="124%" height="150%">
+      <feDropShadow dx="0" dy="0" stdDeviation="6.5" flood-color="#ffffff" flood-opacity="0.26" />
+    </filter>
+
+    <filter id="glow-soft" x="-10%" y="-20%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.65" />
+    </filter>
+
+    
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#71717a" />
+    </marker>
+    <marker id="arrow-silver" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#a1a1aa" />
+    </marker>
+    <marker id="arrow-white" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#ffffff" />
+    </marker>
+    <marker id="arrow-white-bold" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0.8 1.2 L 9.2 5 L 0.8 8.8 z" fill="#ffffff" />
+    </marker>
+  </defs>
+
+  
+  <rect width="1400" height="1304" rx="16" fill="#050505" />
+  <rect width="1400" height="1304" rx="16" fill="url(#dot-grid)" />
+  <rect width="1400" height="1304" rx="16" fill="url(#top-spotlight)" />
+  <rect x="0.75" y="0.75" width="1398.5" height="1302.5" rx="15.5" fill="none" stroke="#222228" stroke-width="1.5" />
+
+  
+  <g stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.5" fill="none">
+    <path d="M 20 34 L 20 20 L 34 20" />
+    <path d="M 1366 20 L 1380 20 L 1380 34" />
+    <path d="M 20 1270 L 20 1284 L 34 1284" />
+    <path d="M 1366 1284 L 1380 1284 L 1380 1270" />
+  </g>
+
+  
+  <text x="700" y="46" text-anchor="middle" class="font-sans" font-size="24" font-weight="700" letter-spacing="-0.4" fill="#ffffff">CivicResolve - Closure Protocol State Machine</text>
+  <text x="700" y="70" text-anchor="middle" class="font-sans" font-size="12.5" fill="#a1a1aa">Every transition is explicit. There is no department path to Resolved.</text>
+  <line x1="44" y1="87" x2="1356" y2="87" stroke="url(#hairline-grad)" stroke-width="1" />
+
+  
+  <g fill="none">
+    
+    <line x1="194" y1="197" x2="254" y2="197" stroke="#71717a" stroke-width="1.5" marker-end="url(#arrow-gray)" />
+    <line x1="194" y1="197" x2="254" y2="197" stroke="#d4d4d8" stroke-width="1.4" class="flow-med" />
+
+    
+    <line x1="408" y1="197" x2="472" y2="197" stroke="#71717a" stroke-width="1.5" marker-end="url(#arrow-gray)" />
+    <line x1="408" y1="197" x2="472" y2="197" stroke="#d4d4d8" stroke-width="1.4" class="flow-med" />
+
+    
+    <line x1="636" y1="197" x2="702" y2="197" stroke="#71717a" stroke-width="1.5" marker-end="url(#arrow-gray)" />
+    <line x1="636" y1="197" x2="702" y2="197" stroke="#d4d4d8" stroke-width="1.4" class="flow-med" />
+
+    
+    <path d="M 333 158 L 333 122 Q 333 114 341 114 L 788 114 Q 796 114 796 122 L 796 154" stroke="#71717a" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#arrow-gray)" />
+    <path d="M 333 158 L 333 122 Q 333 114 341 114 L 788 114 Q 796 114 796 122 L 796 154" stroke="#a1a1aa" stroke-width="1.3" class="flow-slow" />
+
+    
+    <line x1="886" y1="197" x2="1178" y2="197" stroke="#a1a1aa" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-silver)" />
+    <line x1="886" y1="197" x2="1178" y2="197" stroke="#ffffff" stroke-width="1.5" class="flow-med" />
+
+    
+    <line x1="734" y1="236" x2="734" y2="372" stroke="#a1a1aa" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-silver)" />
+    <line x1="734" y1="236" x2="734" y2="372" stroke="#e4e4e7" stroke-width="1.4" class="flow-med" />
+
+    
+    <line x1="796" y1="376" x2="796" y2="240" stroke="#71717a" stroke-width="1.5" marker-end="url(#arrow-gray)" />
+    <line x1="796" y1="376" x2="796" y2="240" stroke="#d4d4d8" stroke-width="1.4" class="flow-med" />
+
+    
+    <path d="M 1208 236 L 1208 270 Q 1208 278 1200 278 L 874 278 Q 866 278 866 286 L 866 372" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.8" marker-end="url(#arrow-white)" />
+    <path d="M 1208 236 L 1208 270 Q 1208 278 1200 278 L 874 278 Q 866 278 866 286 L 866 372" stroke="#ffffff" stroke-width="1.8" class="flow-med" />
+
+    
+    <path d="M 1236 236 L 1236 314 Q 1236 322 1228 322 L 1088 322 Q 1080 322 1080 330 L 1080 372" stroke="#a1a1aa" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-silver)" />
+    <path d="M 1236 236 L 1236 314 Q 1236 322 1228 322 L 1088 322 Q 1080 322 1080 330 L 1080 372" stroke="#e4e4e7" stroke-width="1.4" class="flow-med" />
+
+    
+    <line x1="886" y1="399" x2="1000" y2="399" stroke="#a1a1aa" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-silver)" />
+    <line x1="886" y1="399" x2="1000" y2="399" stroke="#e4e4e7" stroke-width="1.4" class="flow-med" />
+
+    
+    <line x1="1004" y1="431" x2="890" y2="431" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.6" stroke-dasharray="8 4" marker-end="url(#arrow-white)" />
+    <line x1="1004" y1="431" x2="890" y2="431" stroke="#ffffff" stroke-width="1.6" class="flow-reviewer" />
+
+    
+    <path d="M 706 430 L 674 430 Q 666 430 666 438 L 666 462 Q 666 470 674 470 L 728 470 Q 736 470 736 462 L 736 458" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.5" marker-end="url(#arrow-white)" />
+    <path d="M 706 430 L 674 430 Q 666 430 666 438 L 666 462 Q 666 470 674 470 L 728 470 Q 736 470 736 462 L 736 458" stroke="#ffffff" stroke-width="1.5" class="flow-fast" />
+
+    
+    <path d="M 836 454 L 836 532 Q 836 540 844 540 L 956 540 Q 964 540 964 548 L 964 577" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.4" stroke-dasharray="9 4" marker-end="url(#arrow-white-bold)" />
+    <path d="M 836 454 L 836 532 Q 836 540 844 540 L 956 540 Q 964 540 964 548 L 964 577" stroke="#ffffff" stroke-width="2.4" class="flow-reviewer" marker-end="url(#arrow-white-bold)" />
+
+    
+    <path d="M 1080 454 L 1080 532 Q 1080 540 1072 540 L 1060 540 Q 1052 540 1052 548 L 1052 577" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.4" stroke-dasharray="9 4" marker-end="url(#arrow-white-bold)" />
+    <path d="M 1080 454 L 1080 532 Q 1080 540 1072 540 L 1060 540 Q 1052 540 1052 548 L 1052 577" stroke="#ffffff" stroke-width="2.4" class="flow-reviewer" marker-end="url(#arrow-white-bold)" />
+
+    
+    <line x1="1268" y1="236" x2="1268" y2="577" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2.4" />
+    <line x1="1268" y1="236" x2="1268" y2="577" stroke="#ffffff" stroke-width="2.4" class="flow-fast" marker-end="url(#arrow-white-bold)" />
+
+    
+    <path d="M 1012 668 L 1012 767 Q 1012 775 1004 775 L 640 775" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.8" marker-end="url(#arrow-white)" />
+    <path d="M 1012 668 L 1012 767 Q 1012 775 1004 775 L 640 775" stroke="#ffffff" stroke-width="1.8" class="flow-slow" />
+
+    
+    <path d="M 1268 668 L 1268 846 Q 1268 854 1260 854 L 564 854 Q 556 854 556 846 L 556 818" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.8" marker-end="url(#arrow-white)" />
+    <path d="M 1268 668 L 1268 846 Q 1268 854 1260 854 L 564 854 Q 556 854 556 846 L 556 818" stroke="#ffffff" stroke-width="1.8" class="flow-slow" />
+
+    
+    <line x1="556" y1="736" x2="556" y2="240" stroke="#71717a" stroke-width="1.5" marker-end="url(#arrow-gray)" />
+    <line x1="556" y1="736" x2="556" y2="240" stroke="#d4d4d8" stroke-width="1.4" class="flow-slow" />
+
+    
+    <line x1="442" y1="775" x2="472" y2="775" stroke="#71717a" stroke-width="1.2" stroke-dasharray="3 3" />
+  </g>
+
+  
+  
+  <text x="224" y="185" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="600" fill="#a1a1aa">assign</text>
+  
+  <text x="440" y="185" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="600" fill="#a1a1aa">start_work</text>
+  
+  <rect x="630" y="167" width="84" height="17" rx="8.5" fill="#050505" stroke="#3f3f46" stroke-width="0.9" />
+  <text x="672" y="178.5" text-anchor="middle" class="font-mono" font-size="8.8" font-weight="600" fill="#d4d4d8">submit_closure</text>
+  
+  <rect x="448" y="103" width="234" height="21" rx="10.5" fill="#050505" stroke="#3f3f46" stroke-width="1" />
+  <text x="565" y="117" text-anchor="middle" class="font-mono" font-size="9.5" font-style="italic" fill="#a1a1aa">submit_closure (direct, skip WORKING)</text>
+  
+  <rect x="992" y="186" width="82" height="21" rx="10.5" fill="#050505" stroke="#52525b" stroke-width="1" />
+  <text x="1033" y="200" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="600" fill="#e4e4e7">audit_pass</text>
+  
+  <rect x="646" y="295" width="76" height="20" rx="10" fill="#050505" stroke="#52525b" stroke-width="1" />
+  <text x="684" y="308.5" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="600" fill="#e4e4e7">audit_fail</text>
+  
+  <rect x="752" y="324" width="90" height="20" rx="10" fill="#050505" stroke="#3f3f46" stroke-width="1" />
+  <text x="797" y="337.5" text-anchor="middle" class="font-mono" font-size="9" font-weight="600" fill="#d4d4d8">submit_closure</text>
+  
+  <rect x="984" y="267" width="112" height="21" rx="10.5" fill="#050505" stroke="#ffffff" stroke-width="1.1" />
+  <text x="1040" y="281" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="700" fill="#ffffff">reject (citizen)</text>
+  
+  <rect x="1122" y="311" width="78" height="21" rx="10.5" fill="#050505" stroke="#52525b" stroke-width="1" />
+  <text x="1161" y="325" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="600" fill="#e4e4e7">sla_expire</text>
+  
+  <text x="945" y="390" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="600" fill="#d4d4d8">sla_expire</text>
+  
+  <text x="945" y="447" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="700" fill="#ffffff">reviewer_return</text>
+
+  
+  <text x="688" y="490" text-anchor="middle" class="font-sans" font-size="9" font-style="italic" fill="#a1a1aa">self-loop: reject (citizen) → self, recorded</text>
+
+  
+  <rect x="752" y="502" width="166" height="36" rx="7" fill="#0a0a0d" stroke="#ffffff" stroke-width="1.1" stroke-dasharray="5 3" />
+  <text x="835" y="517.5" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="700" fill="#ffffff">reviewer_resolve</text>
+  <text x="835" y="531" text-anchor="middle" class="font-sans" font-size="8.5" font-style="italic" fill="#d4d4d8">guard: justification ≥20 chars</text>
+
+  
+  <rect x="998" y="490" width="166" height="36" rx="7" fill="#0a0a0d" stroke="#ffffff" stroke-width="1.1" stroke-dasharray="5 3" />
+  <text x="1081" y="505.5" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="700" fill="#ffffff">reviewer_resolve</text>
+  <text x="1081" y="519" text-anchor="middle" class="font-sans" font-size="8.5" font-style="italic" fill="#d4d4d8">guard: justification ≥20 chars</text>
+
+  
+  <rect x="1186" y="380" width="164" height="68" rx="8" fill="#0b0b0f" stroke="#ffffff" stroke-width="1.4" />
+  <text x="1268" y="397" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="800" fill="#ffffff">accept</text>
+  <text x="1268" y="411" text-anchor="middle" class="font-mono" font-size="9" font-weight="700" letter-spacing="0.6" fill="#e4e4e7">CITIZEN ONLY</text>
+  <text x="1268" y="426" text-anchor="middle" class="font-sans" font-size="8.8" font-style="italic" fill="#a1a1aa">guard: chain sufficient</text>
+  <text x="1268" y="439" text-anchor="middle" class="font-sans" font-size="8.8" font-style="italic" fill="#a1a1aa">+ quorum met</text>
+
+  
+  <rect x="708" y="764" width="240" height="21" rx="10.5" fill="#050505" stroke="#ffffff" stroke-width="1.1" />
+  <text x="828" y="778" text-anchor="middle" class="font-mono" font-size="9.2" font-weight="600" fill="#ffffff">reopen (citizen) · within reopen window</text>
+
+  
+  <rect x="794" y="843" width="240" height="21" rx="10.5" fill="#050505" stroke="#ffffff" stroke-width="1.1" />
+  <text x="914" y="857" text-anchor="middle" class="font-mono" font-size="9.2" font-weight="600" fill="#ffffff">reopen (citizen) · within reopen window</text>
+
+  
+  <rect x="515" y="476" width="82" height="21" rx="10.5" fill="#050505" stroke="#3f3f46" stroke-width="1" />
+  <text x="556" y="490" text-anchor="middle" class="font-mono" font-size="9.5" font-weight="600" fill="#d4d4d8">start_work</text>
+
+  
+  <rect x="234" y="741" width="208" height="68" rx="8" fill="#0a0a0d" stroke="#3f3f46" stroke-width="1.1" stroke-dasharray="4 3" />
+  <text x="252" y="762" class="font-mono" font-size="9.2" font-style="italic" fill="#a1a1aa">also: REOPENED</text>
+  <text x="252" y="778" class="font-mono" font-size="9.2" font-style="italic" fill="#d4d4d8">+ submit_closure</text>
+  <text x="252" y="794" class="font-mono" font-size="9.2" font-style="italic" fill="#a1a1aa">→ AUDITING (officer)</text>
+
+  
+  
+  <g filter="url(#glow-soft)">
+    <rect x="44" y="158" width="150" height="78" rx="9" fill="url(#card-elevated)" stroke="#ffffff" stroke-width="1.5" />
+    <circle cx="60" cy="174" r="3.5" fill="#ffffff" class="pulse-dot" />
+  </g>
+  <text x="119" y="189" text-anchor="middle" class="font-mono" font-size="12.5" font-weight="700" fill="#ffffff">TRIAGED</text>
+  <text x="119" y="207" text-anchor="middle" class="font-sans" font-size="9.5" fill="#d4d4d8">Reported / triaged</text>
+  <text x="119" y="223" text-anchor="middle" class="font-sans" font-size="8.8" font-style="italic" fill="#a1a1aa">initial state</text>
+
+  
+  <g filter="url(#glow-soft)">
+    <rect x="258" y="158" width="150" height="78" rx="9" fill="url(#card-dark)" stroke="#52525b" stroke-width="1.3" />
+    <rect x="258" y="158" width="150" height="3.5" rx="1.5" fill="#ffffff" />
+  </g>
+  <text x="333" y="192" text-anchor="middle" class="font-mono" font-size="12.5" font-weight="700" fill="#ffffff">ASSIGNED</text>
+  <text x="333" y="212" text-anchor="middle" class="font-sans" font-size="9.5" fill="#a1a1aa">In Progress / assigned</text>
+
+  
+  <g filter="url(#glow-soft)">
+    <rect x="476" y="158" width="160" height="78" rx="9" fill="url(#card-dark)" stroke="#52525b" stroke-width="1.3" />
+    <rect x="476" y="158" width="160" height="3.5" rx="1.5" fill="#ffffff" />
+  </g>
+  <text x="556" y="192" text-anchor="middle" class="font-mono" font-size="12.5" font-weight="700" fill="#ffffff">WORKING</text>
+  <text x="556" y="212" text-anchor="middle" class="font-sans" font-size="9.2" fill="#a1a1aa">In Progress / work_in_progress</text>
+
+  
+  <g filter="url(#glow-soft)">
+    <rect x="706" y="158" width="180" height="78" rx="9" fill="url(#card-dark)" stroke="#52525b" stroke-width="1.3" />
+    <rect x="706" y="158" width="180" height="3.5" rx="1.5" fill="#ffffff" />
+  </g>
+  <text x="796" y="192" text-anchor="middle" class="font-mono" font-size="12.5" font-weight="700" fill="#ffffff">AUDITING</text>
+  <text x="796" y="212" text-anchor="middle" class="font-sans" font-size="9.2" fill="#a1a1aa">In Progress / pending_verification</text>
+
+  
+  <g filter="url(#glow-soft)">
+    <rect x="1182" y="158" width="174" height="78" rx="9" fill="url(#card-elevated)" stroke="#a1a1aa" stroke-width="1.5" />
+    <rect x="1182" y="158" width="174" height="3.5" rx="1.5" fill="#ffffff" />
+  </g>
+  <text x="1269" y="192" text-anchor="middle" class="font-mono" font-size="12.5" font-weight="700" fill="#ffffff">AWAITING</text>
+  <text x="1269" y="212" text-anchor="middle" class="font-sans" font-size="9.2" fill="#d4d4d8">In Progress / awaiting_citizen</text>
+
+  
+  
+  <g filter="url(#glow-soft)">
+    <rect x="706" y="376" width="180" height="78" rx="9" fill="#0a0a0d" stroke="#a1a1aa" stroke-width="1.4" stroke-dasharray="6 4" />
+    <rect x="706" y="376" width="180" height="78" rx="9" fill="url(#diag-hatch)" />
+  </g>
+  <text x="796" y="410" text-anchor="middle" class="font-mono" font-size="12.5" font-weight="700" fill="#ffffff">DISPUTED</text>
+  <text x="796" y="430" text-anchor="middle" class="font-sans" font-size="9.5" fill="#d4d4d8">In Progress / disputed</text>
+
+  
+  <g filter="url(#glow-white)">
+    <rect x="1004" y="376" width="152" height="78" rx="9" fill="url(#card-elevated)" stroke="#ffffff" stroke-width="1.7" />
+    <rect x="1009" y="381" width="142" height="68" rx="6" fill="none" stroke="#3f3f46" stroke-width="0.9" />
+    <rect x="1004" y="376" width="7" height="78" rx="2.5" fill="url(#hazard-stripe)" />
+    <circle cx="1142" cy="390" r="2.8" fill="#ffffff" class="pulse-dot" />
+  </g>
+  <text x="1084" y="410" text-anchor="middle" class="font-mono" font-size="12.5" font-weight="700" fill="#ffffff">ESCALATED</text>
+  <text x="1084" y="430" text-anchor="middle" class="font-sans" font-size="9.5" fill="#e4e4e7">In Progress / escalated</text>
+
+  
+  
+  <rect x="916" y="582" width="192" height="86" rx="10" fill="none" stroke="#ffffff" stroke-width="2.5" filter="url(#glow-white)" class="aura-breathe" />
+  <g filter="url(#glow-white)">
+    <rect x="916" y="582" width="192" height="86" rx="10" fill="#ffffff" stroke="#ffffff" stroke-width="1.5" />
+    <rect x="921" y="587" width="182" height="76" rx="6.5" fill="none" stroke="#050505" stroke-opacity="0.22" stroke-width="1" />
+    <circle cx="1093" cy="598" r="3" fill="#050505" class="pulse-dot-delay" />
+  </g>
+  <text x="1012" y="611" text-anchor="middle" class="font-mono" font-size="13.5" font-weight="800" fill="#050505">RESOLVED</text>
+  <text x="1012" y="631" text-anchor="middle" class="font-mono" font-size="10" font-weight="700" fill="#27272a">reviewer_override</text>
+  <text x="1012" y="650" text-anchor="middle" class="font-sans" font-size="8.8" font-style="italic" fill="#52525b">TERMINAL (except reopen)</text>
+
+  
+  <rect x="1174" y="582" width="182" height="86" rx="10" fill="none" stroke="#ffffff" stroke-width="2.5" filter="url(#glow-white)" class="aura-breathe" />
+  <g filter="url(#glow-white)">
+    <rect x="1174" y="582" width="182" height="86" rx="10" fill="#ffffff" stroke="#ffffff" stroke-width="1.5" />
+    <rect x="1179" y="587" width="172" height="76" rx="6.5" fill="none" stroke="#050505" stroke-opacity="0.22" stroke-width="1" />
+    <circle cx="1341" cy="598" r="3" fill="#050505" class="pulse-dot" />
+  </g>
+  <text x="1265" y="611" text-anchor="middle" class="font-mono" font-size="13.5" font-weight="800" fill="#050505">RESOLVED</text>
+  <text x="1265" y="631" text-anchor="middle" class="font-mono" font-size="10" font-weight="700" fill="#27272a">citizen_accepted</text>
+  <text x="1265" y="650" text-anchor="middle" class="font-sans" font-size="8.8" font-style="italic" fill="#52525b">TERMINAL (except reopen)</text>
+
+  
+  <g filter="url(#glow-soft)">
+    <rect x="476" y="736" width="160" height="78" rx="9" fill="url(#card-elevated)" stroke="#d4d4d8" stroke-width="1.4" />
+    <rect x="481" y="741" width="150" height="68" rx="6" fill="none" stroke="#52525b" stroke-width="1" stroke-dasharray="4 3" />
+  </g>
+  <text x="556" y="771" text-anchor="middle" class="font-mono" font-size="12.5" font-weight="700" fill="#ffffff">REOPENED</text>
+  <text x="556" y="791" text-anchor="middle" class="font-sans" font-size="9.5" fill="#d4d4d8">In Progress / reopened</text>
+
+  
+  <rect x="44" y="896" width="1312" height="122" rx="10" fill="none" stroke="#ffffff" stroke-width="2" filter="url(#glow-white)" class="aura-breathe" />
+  <g filter="url(#glow-soft)">
+    <rect x="44" y="896" width="1312" height="122" rx="10" fill="url(#card-elevated)" stroke="#ffffff" stroke-width="1.8" />
+    <rect x="44" y="896" width="8.5" height="122" rx="3" fill="url(#hazard-stripe)" />
+    <circle cx="1336" cy="916" r="3.5" fill="#ffffff" class="pulse-dot" />
+  </g>
+  <text x="72" y="924" class="font-mono" font-size="13.5" font-weight="800" fill="#ffffff">KEY INVARIANT - No department path to Resolved</text>
+  <text x="72" y="947" class="font-sans" font-size="11" fill="#e4e4e7">There is no transition from any state, for any admin or officer actor, that produces a Resolved state.</text>
+  <text x="72" y="966" class="font-sans" font-size="11" fill="#e4e4e7">Resolved requires either citizen ACCEPT (guard: chain_sufficient + quorum) or reviewer REVIEWER_RESOLVE (guard: justification ≥20 chars).</text>
+  <text x="72" y="985" class="font-sans" font-size="11" fill="#ffffff" font-weight="600">This is not a permission check bolted onto CRUD. The transition does not exist in the table.</text>
+  <text x="72" y="1004" class="font-mono" font-size="10" font-style="italic" fill="#a1a1aa">An admin who tries ACCEPT gets HTTP 409 INVALID_STATE_TRANSITION or 403 FORBIDDEN.</text>
+
+  
+  <rect x="44" y="1040" width="1312" height="236" rx="10" fill="#0a0a0d" stroke="#27272a" stroke-width="1.2" />
+
+  
+  <text x="68" y="1064" class="font-mono" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ffffff">STATE STYLES</text>
+
+  
+  <g transform="translate(68, 1076)">
+    <rect width="16" height="16" rx="3.5" fill="#18181d" stroke="#ffffff" stroke-width="1.4" />
+    <circle cx="5.5" cy="5.5" r="1.8" fill="#ffffff" />
+    <text x="24" y="12" class="font-sans" font-size="10.5" fill="#d4d4d8">Reported (initial)</text>
+  </g>
+
+  
+  <g transform="translate(232, 1076)">
+    <rect width="16" height="16" rx="3.5" fill="#121216" stroke="#52525b" stroke-width="1.2" />
+    <rect width="16" height="3.5" rx="1" fill="#ffffff" />
+    <text x="24" y="12" class="font-sans" font-size="10.5" fill="#d4d4d8">In Progress</text>
+  </g>
+
+  
+  <g transform="translate(362, 1076)">
+    <rect width="16" height="16" rx="3.5" fill="#0a0a0d" stroke="#a1a1aa" stroke-width="1.2" stroke-dasharray="3 2" />
+    <rect width="16" height="16" rx="3.5" fill="url(#diag-hatch)" />
+    <text x="24" y="12" class="font-sans" font-size="10.5" fill="#d4d4d8">Disputed</text>
+  </g>
+
+  
+  <g transform="translate(480, 1076)">
+    <rect width="16" height="16" rx="3.5" fill="#18181d" stroke="#ffffff" stroke-width="1.4" />
+    <rect width="4.5" height="16" rx="1.5" fill="url(#hazard-stripe)" />
+    <text x="24" y="12" class="font-sans" font-size="10.5" fill="#d4d4d8">Escalated</text>
+  </g>
+
+  
+  <g transform="translate(604, 1076)">
+    <rect width="16" height="16" rx="3.5" fill="#18181d" stroke="#d4d4d8" stroke-width="1.2" />
+    <rect x="3" y="3" width="10" height="10" rx="1.5" fill="none" stroke="#71717a" stroke-width="0.9" stroke-dasharray="2 1.5" />
+    <text x="24" y="12" class="font-sans" font-size="10.5" fill="#d4d4d8">Reopened</text>
+  </g>
+
+  
+  <g transform="translate(730, 1076)">
+    <rect width="16" height="16" rx="3.5" fill="#ffffff" stroke="#ffffff" stroke-width="1" />
+    <rect x="3" y="3" width="10" height="10" rx="1.5" fill="none" stroke="#050505" stroke-opacity="0.3" stroke-width="0.9" />
+    <text x="24" y="12" class="font-sans" font-size="10.5" fill="#ffffff" font-weight="600">Resolved (terminal)</text>
+  </g>
+
+  
+  <line x1="68" y1="1112" x2="1332" y2="1112" stroke="#1f1f24" stroke-width="1" />
+
+  
+  <text x="68" y="1136" class="font-mono" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ffffff">ACTOR STYLE (who may perform the action)</text>
+
+  
+  <line x1="68" y1="1164" x2="108" y2="1164" stroke="#71717a" stroke-width="1.6" marker-end="url(#arrow-gray)" />
+  <text x="120" y="1168" class="font-sans" font-size="10.5" fill="#d4d4d8">admin / officer <tspan class="font-mono" font-size="9.5" fill="#71717a">(solid gray)</tspan></text>
+
+  
+  <line x1="68" y1="1192" x2="108" y2="1192" stroke="#a1a1aa" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrow-silver)" />
+  <text x="120" y="1196" class="font-sans" font-size="10.5" fill="#d4d4d8">system <tspan class="font-mono" font-size="9.5" fill="#a1a1aa">(short-dashed silver)</tspan></text>
+
+  
+  <line x1="68" y1="1220" x2="108" y2="1220" stroke="#ffffff" stroke-width="2" marker-end="url(#arrow-white)" />
+  <text x="120" y="1224" class="font-sans" font-size="10.5" font-weight="600" fill="#ffffff">citizen <tspan class="font-mono" font-size="9.5" font-weight="400" fill="#d4d4d8">(solid white)</tspan></text>
+
+  
+  <line x1="68" y1="1248" x2="108" y2="1248" stroke="#ffffff" stroke-width="2" stroke-dasharray="9 4" marker-end="url(#arrow-white)" />
+  <text x="120" y="1252" class="font-sans" font-size="10.5" font-weight="600" fill="#ffffff">reviewer <tspan class="font-mono" font-size="9.5" font-weight="400" fill="#d4d4d8">(dashed white)</tspan></text>
+
+  
+  <line x1="484" y1="1126" x2="484" y2="1260" stroke="#1f1f24" stroke-width="1" />
+
+  
+  <text x="508" y="1136" class="font-mono" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ffffff">GUARDS</text>
+  <text x="508" y="1164" class="font-sans" font-size="10.5" fill="#d4d4d8"><tspan class="font-mono" font-weight="700" fill="#ffffff">ACCEPT</tspan> - chain_sufficient + quorum met</text>
+  <text x="508" y="1188" class="font-sans" font-size="10.5" fill="#d4d4d8"><tspan class="font-mono" font-weight="700" fill="#ffffff">REVIEWER_RESOLVE</tspan> - justification ≥20 chars, permanently logged</text>
+  <text x="508" y="1212" class="font-sans" font-size="10.5" fill="#d4d4d8"><tspan class="font-mono" font-weight="700" fill="#ffffff">REOPEN</tspan> - within reopen window (default 30 days)</text>
+  <text x="508" y="1244" class="font-sans" font-size="10" font-style="italic" fill="#a1a1aa">Other transitions carry no guard; legality is structural</text>
+
+  
+  <line x1="974" y1="1126" x2="974" y2="1260" stroke="#1f1f24" stroke-width="1" />
+
+  
+  <text x="998" y="1136" class="font-mono" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#ffffff">BOLD ARROWS</text>
+  <text x="998" y="1164" class="font-sans" font-size="10.5" fill="#d4d4d8">Stroke width 2.4 marks transitions</text>
+  <text x="998" y="1182" class="font-sans" font-size="10.5" fill="#d4d4d8">that produce a Resolved state.</text>
+  <text x="998" y="1212" class="font-sans" font-size="10.5" font-weight="700" fill="#ffffff">No gray arrow enters a Resolved box.</text>
+  <text x="998" y="1234" class="font-sans" font-size="10" font-style="italic" fill="#a1a1aa">Every Resolved transition is solid white (citizen)</text>
+  <text x="998" y="1250" class="font-sans" font-size="10" font-style="italic" fill="#a1a1aa">or dashed white (reviewer).</text>
+</svg>
